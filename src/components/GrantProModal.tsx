@@ -47,12 +47,12 @@ export default function GrantProModal({ open, onClose, onSubmit, email }: GrantP
   return (
     <Modal open={open} onClose={cerrar} title="Dar Pro">
       <form onSubmit={enviar}>
-        <p className="mb-4 text-sm text-neutral-500">
-          Cuenta: <span className="font-medium text-neutral-800">{email}</span>
+        <p className="mb-4 text-sm text-ink-soft">
+          Cuenta: <span className="font-semibold text-ink">{email}</span>
         </p>
 
         <label className="block">
-          <span className="text-xs font-medium text-neutral-500">Días</span>
+          <span className="eyebrow">Días</span>
           <input
             type="number"
             min={1}
@@ -67,7 +67,7 @@ export default function GrantProModal({ open, onClose, onSubmit, email }: GrantP
         </label>
 
         <label className="mt-4 block">
-          <span className="text-xs font-medium text-neutral-500">Motivo</span>
+          <span className="eyebrow">Motivo</span>
           <textarea
             value={reason}
             onChange={(e) => {
@@ -82,7 +82,7 @@ export default function GrantProModal({ open, onClose, onSubmit, email }: GrantP
         </label>
 
         <div className="mt-2 min-h-5">
-          {error && <span className="text-sm font-medium text-red-600">{error}</span>}
+          {error && <span className="text-sm font-semibold text-danger-text">{error}</span>}
         </div>
 
         <div className="mt-3 flex justify-end gap-2">

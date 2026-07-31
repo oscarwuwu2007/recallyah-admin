@@ -1,4 +1,13 @@
-import type { PublicUser, UserProfileSummary, UserSubscriptionStatus } from './types'
+import type {
+  CoinBalances,
+  CoinCurrency,
+  GeckoStatus,
+  GeckoType,
+  PetPhaseStatus,
+  PublicUser,
+  UserProfileSummary,
+  UserSubscriptionStatus,
+} from './types'
 
 // Base del API, INCLUYENDO /api (mismo criterio que el resto de frontends de
 // Recallyah: ver recallyah/frontend/src/data/http.ts). Sin VITE_API_URL cae a
@@ -117,5 +126,70 @@ export function revokePro(
     method: 'POST',
     token,
     body: reason ? { reason } : {},
+  })
+}
+
+// Mismo criterio de id-o-email que /subscription y /profile.
+export function getGeckos(token: string, idOrEmail: string): Promise<GeckoStatus[]> {
+  return request(`/admin/users/${encodeURIComponent(idOrEmail)}/geckos`, { token })
+}
+
+export function grantGecko(
+  token: string,
+  userId: string,
+  type: GeckoType,
+  reason: string,
+): Promise<GeckoStatus[]> {
+  return request(`/admin/users/${encodeURIComponent(userId)}/grant-gecko`, {
+    method: 'POST',
+    token,
+    body: { type, reason },
+  })
+}
+
+export function revokeGecko(
+  token: string,
+  userId: string,
+  type: GeckoType,
+  reason?: string,
+): Promise<GeckoStatus[]> {
+  return request(`/admin/users/${encodeURIComponent(userId)}/revoke-gecko`, {
+    method: 'POST',
+    token,
+    body: reason ? { type, reason } : { type },
+  })
+}
+
+// Mismo criterio de id-o-email que /subscription, /profile y /geckos.
+export function getPet(token: string, idOrEmail: string): Promise<PetPhaseStatus> {
+  return request(`/admin/users/${encodeURIComponent(idOrEmail)}/pet`, { token })
+}
+
+export function setPetPhase(
+  token: string,
+  userId: string,
+  fase: 1 | 2 | 3,
+  reason: string,
+  tipo?: GeckoType,
+): Promise<PetPhaseStatus> {
+  return request(`/admin/users/${encodeURIComponent(userId)}/set-pet-phase`, {
+    method: 'POST',
+    token,
+    body: tipo ? { fase, reason, tipo } : { fase, reason },
+  })
+}
+
+// Recarga (delta positivo) o descuenta (negativo) geckcoin/gcoin.
+export function adjustCoins(
+  token: string,
+  userId: string,
+  currency: CoinCurrency,
+  delta: number,
+  reason: string,
+): Promise<CoinBalances> {
+  return request(`/admin/users/${encodeURIComponent(userId)}/adjust-coins`, {
+    method: 'POST',
+    token,
+    body: { currency, delta, reason },
   })
 }

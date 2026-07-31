@@ -31,6 +31,8 @@ export interface UserSubscriptionStatus {
   subscriptions: SubscriptionSummary[]
 }
 
+export type CoinCurrency = 'geckcoin' | 'gcoin'
+
 export interface CoinBalances {
   geckcoin: number
   gcoin: number
@@ -46,4 +48,30 @@ export interface UserProfileSummary {
   activeItems: number
   /** "YYYY-MM-DD" del último día con actividad, o null si nunca abrió la app. */
   lastActivity: string | null
+}
+
+// Espejo de admin-geckos.service.ts (GeckoStatus). Los "geckos" son los
+// personajes de racha del juego (princesa/mago/ninja) — no hay otro tipo de
+// personaje en el dominio.
+export type GeckoType = 'princesa' | 'mago' | 'ninja'
+export type GeckoSource = 'purchase' | 'manual'
+
+export interface GeckoStatus {
+  type: GeckoType
+  owned: boolean
+  /** null = no está en la DB. Puede estar desbloqueado por racha en el
+   *  cliente igual — el servidor no lo sabe (ver admin-geckos.service.ts). */
+  source: GeckoSource | null
+  paidAmount: number | null
+  paidIn: 'geckcoin' | 'gcoin' | null
+  createdAt: string | null
+}
+
+// Espejo de admin-pet.service.ts (PetPhaseStatus). `fase` es 0 (huevo) o 1-3
+// dentro del gecko actual; `puntos` es lo que persiste pet_states.
+export interface PetPhaseStatus {
+  eclosionado: boolean
+  tipo: GeckoType | null
+  fase: number
+  puntos: number
 }

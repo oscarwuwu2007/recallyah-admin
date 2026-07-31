@@ -23,16 +23,16 @@ export default function Modal({ open, onClose, title, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/20 p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(20,18,30,0.42)] p-3 sm:p-6"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
-        <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-5 py-4">
-          <h2 className="text-lg font-semibold text-neutral-900">{title}</h2>
+      <div className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-pop">
+        <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="text-lg font-extrabold tracking-tight text-ink">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-ink-soft transition-colors hover:text-ink"
           >
             <X size={20} />
           </button>
