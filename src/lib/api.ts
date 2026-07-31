@@ -1,0 +1,121 @@
+import type { PublicUser, UserProfileSummary, UserSubscriptionStatus } from './types'
+
+// Base del API, INCLUYENDO /api (mismo criterio que el resto de frontends de
+// Recallyah: ver recallyah/frontend/src/data/http.ts). Sin VITE_API_URL cae a
+// relativo — solo funciona si este panel se sirve del mismo origen del backend.
+const API_URL = ((import.meta.env.VITE_API_URL as string | undefined) ?? '/api').replace(
+  /\/+$/,
+  '',
+)
+
+export class ApiError extends Error {
+  readonly status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
+function messageOf(data: unknown): string {
+  if (data && typeof data === 'object' && 'message' in data) {
+    const m = (data as { message: unknown }).message
+    if (Array.isArray(m)) return m.join(', ')
+    if (typeof m === 'string') return m
+  }
+  return 'Error de red'
+}
+
+async function request<T>(
+  path: string,
+  options: { method?: 'GET' | 'POST'; body?: unknown; token?: string | null } = {},
+): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (options.token) headers.Authorization = `Bearer ${options.token}`
+
+  let res: Response
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method: options.method ?? 'GET',
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    })
+  } catch {
+    // fetch solo rechaza por red/CORS, nunca por status HTTP.
+    throw new ApiError(0, 'No se pudo conectar con el backend')
+  }
+
+  const text = await res.text()
+  const data: unknown = text ? JSON.parse(text) : null
+  if (!res.ok) throw new ApiError(res.status, messageOf(data))
+  return data as T
+}
+
+/**
+ * POST /auth/login con X-Auth-Mode: token — el backend, por defecto, deja el
+ * JWT SOLO en una cookie httpOnly (pensado para el mismo origen). Este panel
+ * vive en otro origen (Vercel) y guarda el token en memoria, no en cookie ni
+ * en localStorage, así que pedimos el mismo modo que usa el cliente nativo
+ * para que el token viaje también en el body de la respuesta.
+ */
+export async function login(email: string, password: string): Promise<PublicUser & { token: string }> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Auth-Mode': 'token',
+  }
+  let res: Response
+  try {
+    res = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ email, password }),
+    })
+  } catch {
+    throw new ApiError(0, 'No se pudo conectar con el backend')
+  }
+  const text = await res.text()
+  const data: unknown = text ? JSON.parse(text) : null
+  if (!res.ok) {
+    if (res.status === 401) throw new ApiError(401, 'Correo o contraseña incorrectos')
+    throw new ApiError(res.status, messageOf(data))
+  }
+  return data as PublicUser & { token: string }
+}
+
+// idOrEmail: el backend acepta el id real o el email en esta ruta (ver
+// admin-billing.service.ts: findUserByIdOrEmail). grant/revoke, en cambio,
+// exigen el id ya resuelto (viene en la respuesta de acá, en `userId`).
+export function getSubscription(token: string, idOrEmail: string): Promise<UserSubscriptionStatus> {
+  return request(`/admin/users/${encodeURIComponent(idOrEmail)}/subscription`, { token })
+}
+
+// Perfil de solo lectura (admin:read): streak, coins, #activos, última
+// actividad. Mismo criterio de id-o-email que /subscription.
+export function getProfile(token: string, idOrEmail: string): Promise<UserProfileSummary> {
+  return request(`/admin/users/${encodeURIComponent(idOrEmail)}/profile`, { token })
+}
+
+export function grantPro(
+  token: string,
+  userId: string,
+  durationDays: number,
+  reason: string,
+): Promise<UserSubscriptionStatus> {
+  return request(`/admin/users/${encodeURIComponent(userId)}/grant-pro`, {
+    method: 'POST',
+    token,
+    body: { durationDays, reason },
+  })
+}
+
+export function revokePro(
+  token: string,
+  userId: string,
+  reason?: string,
+): Promise<UserSubscriptionStatus> {
+  return request(`/admin/users/${encodeURIComponent(userId)}/revoke-pro`, {
+    method: 'POST',
+    token,
+    body: reason ? { reason } : {},
+  })
+}
