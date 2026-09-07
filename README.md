@@ -1,19 +1,40 @@
-# Recalia · Admin
+# Recallyah · Admin
 
-Backoffice interno de Recallyah: buscar una cuenta (por email o id) y
-otorgar/ajustar a mano lo que un tester necesita, sin pasar por streak, coins
-reales ni la tienda.
+Centro de administración de Recallyah. Sidebar persistente + router (hash).
+
+## Estructura
+
+- `src/app/` — chrome: `AppLayout`, `Sidebar`, `nav.ts` (fuente única de la navegación).
+- `src/pages/` — una página por sección del sidebar.
+  - `pages/users/` — **la funcionalidad histórica**: búsqueda por email/id y
+    ficha del usuario en pestañas (`UserDetailPage` + `tabs/`).
+- `src/components/ui/` — primitivas (`Card`, `PageHeader`, `StatCard`, `Tabs`,
+  `EmptyState`, `NeedsBackend`, `Spinner`).
+- `src/components/admin/` — diálogos de acción (`ReasonDialog` base + los 4
+  específicos: Pro, gecko, pet-phase, coins).
+- `src/lib/` — `api.ts` (cliente HTTP), `types.ts`, `format.ts`, `useAsync.ts`.
+
+Las secciones marcadas con un punto gris en el sidebar (Overview, Analytics,
+Engagement, Monetization, GCoins, AI, Waitlist, System, Flags) están maquetadas
+pero **esperan endpoints de backend**: nunca muestran datos inventados, cada una
+lista en un bloque "Pendiente de backend" qué falta construir y qué dato ya
+existe en la base.
+
+**Audit Log** (System › Audit Log, y el tab dentro de la ficha) sí está vivo:
+lee `GET /admin/audit-log` (rol `admin:read`), del más reciente al más antiguo,
+con filtro por acción y por `targetUserId`.
+
+## Acciones administrativas (sin cambios de contrato)
+
+Toda mutación sigue pegándole a los mismos endpoints `/admin/users/:id/*`, con
+los mismos permisos y reglas, y pide un motivo que queda en `audit_logs`.
 
 - **Pro**: dar/quitar un Pro manual (nunca toca una suscripción real de
-  Apple/Google).
+  Apple/Google) — tab *Subscription*.
 - **Personajes (geckos)**: dar/quitar Princesa, Mago o Ninja (nunca revoca uno
-  comprado con monedas).
-- **Mascota**: saltar a mano a la fase 1/2/3 de cualquier personaje (sirve
-  para notificaciones y para inspeccionar el estado vía API — la barra visual
-  de la app real sale de las completions, no de esto).
-- **Monedas**: recargar o descontar geckcoin/gcoin.
-
-Toda acción de mutación pide un motivo y queda en `audit_logs`.
+  comprado con monedas) — tab *Characters*.
+- **Mascota**: saltar a mano a la fase 1/2/3 de cualquier personaje — tab *Pet*.
+- **Monedas**: recargar o descontar geckcoin/gcoin — tab *Coins*.
 
 ## Desarrollo local
 
@@ -28,9 +49,10 @@ Necesita el backend de `recallyah/backend` corriendo, y tu email en
 
 ## Deploy a Vercel
 
-1. Conectar este repo (`oscarwuwu2007/recalia-admin`) en Vercel — framework
-   Vite, autodetectado (build `npm run build`, output `dist`, sin config
-   extra: no hay rutas de cliente, es un solo `index.html`).
+1. Conectar este repo (`oscarwuwu2007/recalia-admin`) en Vercel. `vercel.json`
+   fija framework Vite, `npm run build` → `dist`, cabeceras de seguridad
+   (`X-Frame-Options: DENY`, `noindex`, etc.) y cache de `assets/`. No hay rutas
+   de servidor: es un solo `index.html` (router por hash).
 2. Variable de entorno del proyecto en Vercel:
    - `VITE_API_URL` = URL del backend en producción, **incluyendo `/api`**
      (ej. `https://api.recallyah.com/api`).
@@ -41,5 +63,6 @@ Necesita el backend de `recallyah/backend` corriendo, y tu email en
    `ADMIN_BILLING_EMAILS` del `.env` de producción del backend — si no, el
    login funciona pero cualquier búsqueda da 403.
 
-El panel no tiene SSR ni rutas: es un login + una pantalla de búsqueda, así
-que no hace falta `vercel.json` para rewrites.
+El router usa **hash** (`/#/users/...`): no hacen falta rewrites de servidor. El
+token vive solo en memoria (un refresh cierra la sesión, a propósito — es un
+panel que da/quita Pro).

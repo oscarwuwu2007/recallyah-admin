@@ -3,81 +3,66 @@
 @tailwind utilities;
 
 /* ===========================================================================
-   Recalia · Admin — mismo sistema visual que recallyah/frontend (paleta
-   beige/tinta, radios 8/12/16, sombras tintadas, botones "sticker" con labio
-   inferior), con violeta (de la propia paleta de acentos de la app, ACCENTS en
-   data/theme.ts) como color distintivo de "modo admin": mismo idioma, cuenta
-   propia. Ver recallyah/frontend/src/index.css para la fuente de estos tokens.
+   Recallyah · Admin — sistema visual.
+
+   Base blanca / gris muy pálido. El acento es NEGRO (tinta): botón principal,
+   item activo, enlaces, foco. El color se reserva para estados y para los
+   iconos del menú (ayudan a ubicarse). La jerarquía la dan el tamaño, el peso
+   y el espacio.
+
+   Objetivo: que cualquiera que entre entienda de un vistazo qué mira y qué
+   puede hacer. Menos texto, más aire, títulos grandes.
    =========================================================================== */
 
 :root {
   color-scheme: light;
 
-  --bg: #faf0dd;
-  --surface: #fffbf3;
-  --surface-2: #efe3cf;
-  --border: rgba(42, 18, 32, 0.1);
-  --text: #2a1220;
-  --text-2: #6b5563;
-  --text-3: #a08d97;
+  /* Superficies */
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #f4f4f3;
+  --border: #ececea;
+  --border-strong: #dcdcd9;
 
-  /* Acento del backoffice = violeta (uno de los ACCENTS de la app real, no un
-     color inventado): distingue "estás en el panel de admin" sin salirse de
-     la familia de colores de Recallyah. */
-  --accent: #5b5bd6;
-  --accent-deep: #5050bc;
-  --accent-soft: rgba(91, 91, 214, 0.12);
-  --accent-text: #5b5bd6;
+  /* Texto */
+  --text: #1b1b1a;
+  --text-2: #5f5f5c;
+  --text-3: #94948f;
+
+  /* Acento = tinta (negro). Se usa poco y a propósito. */
+  --accent: #1b1b1a;
+  --accent-deep: #000000;
+  --accent-soft: #f1f1ef;
+  --accent-text: #1b1b1a;
   --on-accent: #ffffff;
 
-  /* Coral = mismo "peligro" que usa la app (login, borrar cuenta), no un rojo
-     genérico de Tailwind. */
-  --danger: #ef5a78;
-  --danger-deep: #d24f6a;
-  --danger-soft: rgba(239, 90, 120, 0.12);
-  --danger-text: #8e2f4b;
+  /* Estados */
+  --danger: #dc2626;
+  --danger-deep: #b91c1c;
+  --danger-soft: #fdecec;
+  --danger-text: #b42318;
 
-  /* Verde = "real" (comprado con monedas, Pro pagado). Mismo verde de "hecho"
-     que usa la app para lo que el usuario logró de verdad. */
-  --done: #22c55e;
-  --done-deep: #1ead53;
-  --done-soft: rgba(34, 197, 94, 0.16);
+  --done: #15803d;
+  --done-deep: #166534;
+  --done-soft: #e9f5ec;
   --done-text: #15803d;
 
-  --shadow-1: 0 1px 2px rgba(42, 18, 32, 0.04), 0 1px 3px rgba(42, 18, 32, 0.06);
-  --shadow-pop: 0 12px 32px rgba(42, 18, 32, 0.14), 0 2px 8px rgba(42, 18, 32, 0.07);
-}
+  --warn: #b45309;
+  --warn-soft: #fbf1e3;
+  --warn-text: #b45309;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #18191c;
-    --surface: #232323;
-    --surface-2: #23272f;
-    --border: #444444;
-    --text: #ffffff;
-    --text-2: #b9c0cc;
-    --text-3: #888c94;
+  /* Colores por sección (iconos del sidebar) — ayudan a ubicarse de un vistazo.
+     Sin violeta. */
+  --hue-home: #1b1b1a;
+  --hue-users: #2563eb;
+  --hue-log: #475569;
+  --hue-waitlist: #d97706;
+  --hue-muted: #a2a29d;
 
-    --accent: #7a7ae0;
-    --accent-deep: #5b5bd6;
-    --accent-soft: rgba(122, 122, 224, 0.22);
-    --accent-text: #b5b5ed;
-    --on-accent: #ffffff;
+  --shadow-1: 0 1px 2px rgba(24, 24, 23, 0.05);
+  --shadow-pop: 0 10px 34px rgba(24, 24, 23, 0.13), 0 2px 6px rgba(24, 24, 23, 0.06);
 
-    --danger: #ef5a78;
-    --danger-deep: #d24f6a;
-    --danger-soft: rgba(239, 90, 120, 0.2);
-    --danger-text: #ef5a78;
-
-    --done: #22c55e;
-    --done-deep: #1ead53;
-    --done-soft: rgba(34, 197, 94, 0.2);
-    --done-text: #5fd3a3;
-
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.35);
-    --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
-  }
+  --sidebar-w: 236px;
 }
 
 * {
@@ -94,7 +79,9 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -103,7 +90,11 @@ button {
   font: inherit;
 }
 
-/* Foco accesible: anillo visible solo con teclado, mismo criterio que la app. */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -112,6 +103,7 @@ select:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+  border-radius: 6px;
 }
 :focus:not(:focus-visible) {
   outline: none;
@@ -123,82 +115,224 @@ select:focus-visible,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
+
+/* ── Animaciones ──────────────────────────────────────────────────────────── */
+@keyframes rc-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rc-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rc-scale-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rc-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rc-bar {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Curva "suave que asienta" (ease-out fuerte), estilo Uber/Linear. */
+.anim-page {
+  animation: rc-fade-up 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.anim-in {
+  animation: rc-fade 0.2s ease-out both;
+}
+.anim-pop {
+  animation: rc-scale-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.anim-slide-left {
+  animation: rc-slide-left 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.anim-bar {
+  animation: rc-bar 0.3s ease-out both;
+}
+/* Escalona hijos: aplicar en el contenedor. */
+.stagger > * {
+  animation: rc-fade-up 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.05s; }
+.stagger > *:nth-child(3) { animation-delay: 0.08s; }
+.stagger > *:nth-child(4) { animation-delay: 0.11s; }
+.stagger > *:nth-child(5) { animation-delay: 0.14s; }
+.stagger > *:nth-child(6) { animation-delay: 0.17s; }
+.stagger > *:nth-child(n + 7) { animation-delay: 0.2s; }
 
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* Eyebrow: la etiqueta pequeña en mayúsculas que la app usa para encabezar
-   cada sección de un sheet (.sheet-title / .field-label). Es la firma
-   tipográfica más reconocible de Recallyah — se traduce 1:1 a los headers de
-   sección de este panel. */
+/* Micro-título en mayúsculas para encabezar bloques. */
 .eyebrow {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.6875rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.07em;
   color: var(--text-3);
 }
 
-/* Tarjeta base: superficie + borde + "labio" inferior más oscuro, igual que
-   .card en la app (el mismo truco que los botones: el peso cae abajo). */
-.panel-card {
+.panel-card,
+.card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-bottom: 3px solid var(--border);
   border-radius: 16px;
-  box-shadow: var(--shadow-1);
 }
 
 @layer components {
-  /* Botón "sticker": relleno liso + labio inferior de 3px en un tono más
-     oscuro del mismo color. Al presionar baja 2px y el labio se afina a
-     1px — se siente físico. Es LA firma de los botones de Recallyah
-     (recallyah/frontend/src/index.css: .btn-primary), portada acá tal cual. */
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl font-bold text-on-accent transition-[transform,border-bottom-width,opacity] duration-100 disabled:cursor-not-allowed disabled:opacity-45;
-    background: var(--accent);
-    border-bottom: 3px solid var(--accent-deep);
+  /* Todos los botones: mismo gesto de presión (baja un pelo), transición corta. */
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-danger-solid,
+  .btn-ghost {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-40;
   }
-  .btn-primary:not(:disabled):active {
-    transform: translateY(2px);
-    border-bottom-width: 1px;
+  .btn-primary:not(:disabled):active,
+  .btn-secondary:not(:disabled):active,
+  .btn-danger:not(:disabled):active,
+  .btn-danger-solid:not(:disabled):active,
+  .btn-ghost:not(:disabled):active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-primary:not(:disabled):hover {
+    background: var(--accent-deep);
+  }
+
+  .btn-secondary {
+    @apply border font-medium;
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .btn-secondary:not(:disabled):hover {
+    background: var(--surface-2);
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl font-bold text-white transition-[transform,border-bottom-width,opacity] duration-100 disabled:cursor-not-allowed disabled:opacity-40;
-    background: var(--danger);
-    border-bottom: 3px solid var(--danger-deep);
+    @apply border font-medium;
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--danger-text);
   }
-  .btn-danger:not(:disabled):active {
-    transform: translateY(2px);
-    border-bottom-width: 1px;
+  .btn-danger:not(:disabled):hover {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+
+  .btn-danger-solid {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-danger-solid:not(:disabled):hover {
+    background: var(--danger-deep);
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-surface-2 font-semibold text-ink-soft transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40;
+    @apply px-3 font-medium text-ink-soft hover:bg-surface-2 hover:text-ink;
   }
 
-  .input-base {
-    @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent focus:outline-none;
+  .input-base,
+  .input {
+    @apply w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors focus:outline-none;
+    border-color: var(--border-strong);
+  }
+  .input-base:focus,
+  .input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 
-  /* Insignia de estado en píldora — mismo molde que .tag-chip/.pill de la
-     app: relleno tenue + texto del mismo tono, nunca color plano sólido. */
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold;
+    @apply inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-medium;
+    border-color: var(--border);
   }
-  .badge-done {
-    background: var(--done-soft);
-    color: var(--done-text);
+  .badge-neutral {
+    background: var(--surface-2);
+    color: var(--text-2);
   }
   .badge-accent {
     background: var(--accent-soft);
     color: var(--accent-text);
+    border-color: color-mix(in srgb, var(--accent-text) 16%, transparent);
   }
-  .badge-neutral {
-    @apply bg-surface-2 text-ink-faint;
+  .badge-done {
+    background: var(--done-soft);
+    color: var(--done-text);
+    border-color: color-mix(in srgb, var(--done-text) 18%, transparent);
   }
+  .badge-danger {
+    background: var(--danger-soft);
+    color: var(--danger-text);
+    border-color: color-mix(in srgb, var(--danger-text) 18%, transparent);
+  }
+  .badge-warning {
+    background: var(--warn-soft);
+    color: var(--warn-text);
+    border-color: color-mix(in srgb, var(--warn-text) 18%, transparent);
+  }
+}
+
+/* Tabla estándar. */
+.tbl {
+  @apply w-full border-collapse text-sm;
+}
+.tbl th {
+  @apply px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border);
+}
+.tbl td {
+  @apply px-3 py-3;
+  border-bottom: 1px solid var(--border);
+}
+.tbl tbody tr {
+  transition: background-color 0.1s;
+}
+.tbl tbody tr:hover {
+  background: var(--surface-2);
+}
+.tbl tbody tr:last-child td {
+  border-bottom: none;
 }

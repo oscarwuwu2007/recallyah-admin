@@ -1,4 +1,5 @@
 import type {
+  AuditLogPage,
   CoinBalances,
   CoinCurrency,
   GeckoStatus,
@@ -35,7 +36,7 @@ function messageOf(data: unknown): string {
   return 'Error de red'
 }
 
-async function request<T>(
+export async function request<T>(
   path: string,
   options: { method?: 'GET' | 'POST'; body?: unknown; token?: string | null } = {},
 ): Promise<T> {
@@ -89,6 +90,39 @@ export async function login(email: string, password: string): Promise<PublicUser
     throw new ApiError(res.status, messageOf(data))
   }
   return data as PublicUser & { token: string }
+}
+
+// ── Lista de usuarios (búsqueda inteligente + tabla) ────────────────────────
+export interface UserListRow {
+  id: string
+  email: string
+  name: string | null
+  createdAt: string
+  isPro: boolean
+  proSource: string | null
+  platform: string | null
+  lastActivity: string | null
+  streak: number
+  activeItems: number
+}
+export interface UserListPage {
+  users: UserListRow[]
+  total: number
+  page: number
+  limit: number
+  pages: number
+}
+export type UserPlanFilter = '' | 'free' | 'pro' | 'pro_paid' | 'pro_granted'
+export type UserSort = 'joined' | 'lastActive' | 'streak' | 'email'
+
+export function getUserList(
+  token: string,
+  params: { q?: string; plan?: UserPlanFilter; sort?: UserSort; order?: 'asc' | 'desc'; page?: number; limit?: number } = {},
+): Promise<UserListPage> {
+  const qs = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') qs.set(k, String(v))
+  const s = qs.toString()
+  return request(`/admin/users${s ? `?${s}` : ''}`, { token })
 }
 
 // idOrEmail: el backend acepta el id real o el email en esta ruta (ver
@@ -177,6 +211,27 @@ export function setPetPhase(
     token,
     body: tipo ? { fase, reason, tipo } : { fase, reason },
   })
+}
+
+// Registro de auditoría del backoffice (admin:read). Del más reciente al más
+// antiguo. `targetUserId` filtra por la cuenta afectada (tab Audit Log de la
+// ficha); sin filtros es la vista global de System.
+export function getAuditLog(
+  token: string,
+  params: {
+    targetUserId?: string
+    adminId?: string
+    action?: string
+    limit?: number
+    offset?: number
+  } = {},
+): Promise<AuditLogPage> {
+  const qs = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== '') qs.set(k, String(v))
+  }
+  const q = qs.toString()
+  return request(`/admin/audit-log${q ? `?${q}` : ''}`, { token })
 }
 
 // Recarga (delta positivo) o descuenta (negativo) geckcoin/gcoin.

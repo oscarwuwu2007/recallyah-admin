@@ -1,8 +1,6 @@
 /** @type {import('tailwindcss').Config} */
-// Paleta de recallyah/frontend (index.css: beige claro / grafito oscuro, tinta
-// ciruela, coral para peligro, verde para "hecho"), mapeada a variables CSS
-// para que el modo oscuro sea automático (swap de --tokens, no clases `dark:`
-// repartidas por todo el JSX — mismo criterio que la app real).
+// Tokens mapeados a variables CSS (ver src/index.css). El sistema es
+// blanco / negro / gris muy pálido: el color se reserva para estados.
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
@@ -12,6 +10,7 @@ export default {
         surface: 'var(--surface)',
         'surface-2': 'var(--surface-2)',
         line: 'var(--border)',
+        'line-strong': 'var(--border-strong)',
         ink: 'var(--text)',
         'ink-soft': 'var(--text-2)',
         'ink-faint': 'var(--text-3)',
@@ -26,24 +25,25 @@ export default {
         done: 'var(--done)',
         'done-soft': 'var(--done-soft)',
         'done-text': 'var(--done-text)',
+        warn: 'var(--warn)',
+        'warn-soft': 'var(--warn-soft)',
+        'warn-text': 'var(--warn-text)',
       },
       borderRadius: {
-        sm: '8px',
-        DEFAULT: '12px',
-        lg: '16px',
+        sm: '6px',
+        DEFAULT: '8px',
+        lg: '12px',
       },
       boxShadow: {
         soft: 'var(--shadow-1)',
         pop: 'var(--shadow-pop)',
       },
       fontFamily: {
-        sans: [
-          '"Bricolage Grotesque"',
-          'system-ui',
-          '-apple-system',
-          '"Segoe UI"',
-          'sans-serif',
-        ],
+        sans: ['Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+      },
+      maxWidth: {
+        content: '1180px',
       },
     },
   },

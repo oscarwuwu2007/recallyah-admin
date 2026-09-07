@@ -75,3 +75,30 @@ export interface PetPhaseStatus {
   fase: number
   puntos: number
 }
+
+// Espejo de admin-audit.service.ts. `metadata` es JSON libre (depende de la
+// acción: reason, durationDays, type, fase, currency, delta…). `email` puede
+// ser null si la cuenta (admin o afectada) fue borrada — audit_logs no tiene FK.
+export type AuditAction =
+  | 'pro.grant'
+  | 'pro.revoke'
+  | 'gecko.grant'
+  | 'gecko.revoke'
+  | 'pet.set-phase'
+  | 'coins.adjust'
+
+export interface AuditLogEntry {
+  id: string
+  action: string
+  admin: { id: string; email: string | null }
+  targetUser: { id: string; email: string | null }
+  metadata: Record<string, unknown> | null
+  createdAt: string
+}
+
+export interface AuditLogPage {
+  entries: AuditLogEntry[]
+  total: number
+  limit: number
+  offset: number
+}
