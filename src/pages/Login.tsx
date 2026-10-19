@@ -48,7 +48,7 @@ export default function Login() {
               autoFocus
               autoComplete="username"
               spellCheck={false}
-              placeholder="vos@recallyah.com"
+              placeholder="correo@recallyah.com"
               className="input-base mt-1.5"
             />
           </label>
@@ -91,10 +91,6 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="mt-4 text-center text-xs text-ink-faint">
-          Cualquier cuenta con sesión válida puede entrar; el permiso de admin se
-          revisa al consultar un usuario.
-        </p>
       </div>
     </div>
   )

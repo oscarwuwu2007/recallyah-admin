@@ -30,9 +30,11 @@ export default {
         'warn-text': 'var(--warn-text)',
       },
       borderRadius: {
-        sm: '6px',
-        DEFAULT: '8px',
-        lg: '12px',
+        sm: '8px',
+        DEFAULT: '10px',
+        lg: '14px',
+        xl: '16px',
+        '2xl': '20px',
       },
       boxShadow: {
         soft: 'var(--shadow-1)',

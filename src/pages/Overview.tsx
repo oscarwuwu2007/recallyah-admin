@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ScrollText, Users } from 'lucide-react'
+import { ArrowRight, BarChart3, Dumbbell, ScrollText, Users } from 'lucide-react'
 import PageHeader from '../components/ui/PageHeader'
-import Metric, { SectionTitle } from '../components/ui/Metric'
+import Metric from '../components/ui/Metric'
 import { useAuth } from '../data/auth'
 import { useAsync } from '../lib/useAsync'
 import { getSummary } from '../lib/metrics'
 import { formatNum } from '../lib/format'
 
+// Inicio: cuatro números que importan y accesos directos. El detalle vive en Métricas.
 export default function Overview() {
   const { token } = useAuth()
   const s = useAsync(() => getSummary(token!), [token])
@@ -15,44 +16,27 @@ export default function Overview() {
 
   return (
     <div>
-      <PageHeader title="Panel" description="El estado de Recallyah, en números reales." />
+      <PageHeader title="Inicio" description="Cómo va Recallyah hoy." />
 
-      {s.error && (
-        <p className="mb-4 text-sm font-medium text-danger-text">{s.error}</p>
-      )}
+      {s.error && <p className="mb-4 text-sm font-medium text-danger-text">{s.error}</p>}
 
-      <SectionTitle>Usuarios</SectionTitle>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <Metric label="Total" value={n(d?.users.total)} big />
-        <Metric label="Nuevos · 3 días" value={n(d?.users.new3d)} />
-        <Metric label="Nuevos · 7 días" value={n(d?.users.new7d)} />
-        <Metric label="Nuevos · 30 días" value={n(d?.users.new30d)} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Metric label="Usuarios" value={n(d?.users.total)} hint={d ? `+${formatNum(d.users.new7d)} esta semana` : undefined} big />
+        <Metric label="Activos en 7 días" value={n(d?.active.last7d)} hint={d ? `${formatNum(d.active.today)} hoy` : undefined} big />
+        <Metric
+          label="Usuarios Pro"
+          value={n(d?.pro.total)}
+          hint={d ? `${formatNum(d.pro.paid)} pagando · ${formatNum(d.pro.granted)} regalados` : undefined}
+          big
+        />
+        <Metric label="Hábitos completados" value={n(d?.content.completions)} hint={d ? `${formatNum(d.content.habits)} hábitos creados` : undefined} big />
       </div>
 
-      <SectionTitle>Usuarios activos</SectionTitle>
-      <div className="grid grid-cols-3 gap-2.5">
-        <Metric label="Hoy" value={n(d?.active.today)} />
-        <Metric label="7 días" value={n(d?.active.last7d)} />
-        <Metric label="30 días" value={n(d?.active.last30d)} />
-      </div>
-
-      <SectionTitle>Pro</SectionTitle>
-      <div className="grid grid-cols-3 gap-2.5">
-        <Metric label="Total" value={n(d?.pro.total)} />
-        <Metric label="Pagando" value={n(d?.pro.paid)} />
-        <Metric label="Regalados" value={n(d?.pro.granted)} />
-      </div>
-
-      <SectionTitle>Hábitos</SectionTitle>
-      <div className="grid grid-cols-3 gap-2.5">
-        <Metric label="Hábitos creados" value={n(d?.content.habits)} />
-        <Metric label="Veces completados" value={n(d?.content.completions)} />
-        <Metric label="Notas" value={n(d?.content.notes)} />
-      </div>
-
-      <SectionTitle>Accesos rápidos</SectionTitle>
+      <h2 className="mb-3 mt-10 text-base font-bold text-ink">¿Qué quiere hacer?</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <QuickLink to="/users" icon={Users} title="Buscar un usuario" line="Ver y administrar una cuenta." />
+        <QuickLink to="/gyms" icon={Dumbbell} title="Gimnasios" line="Quién entró, en qué etapa va y su cobro." />
+        <QuickLink to="/analytics" icon={BarChart3} title="Métricas" line="Crecimiento, constancia e ingresos." />
         <QuickLink to="/audit-log" icon={ScrollText} title="Registro de cambios" line="Quién tocó qué en el panel." />
       </div>
     </div>
@@ -73,18 +57,16 @@ function QuickLink({
   return (
     <Link
       to={to}
-      className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:bg-surface-2"
+      className="group flex min-w-0 items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-soft transition-colors hover:bg-surface-2"
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-        <Icon size={18} />
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+        <Icon size={21} />
       </div>
-      <div className="min-w-0">
-        <p className="flex items-center gap-1 text-sm font-semibold text-ink">
-          {title}
-          <ArrowRight size={14} className="text-ink-faint transition-transform group-hover:translate-x-0.5" />
-        </p>
-        <p className="truncate text-xs text-ink-soft">{line}</p>
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-bold text-ink">{title}</p>
+        <p className="truncate text-sm text-ink-soft">{line}</p>
       </div>
+      <ArrowRight size={17} className="shrink-0 text-ink-faint transition-transform group-hover:translate-x-0.5" />
     </Link>
   )
 }

@@ -13,6 +13,7 @@ import Ai from './pages/Ai'
 import System from './pages/System'
 import AuditLog from './pages/AuditLog'
 import FeatureFlags from './pages/FeatureFlags'
+import Gyms from './pages/Gyms'
 import Settings from './pages/Settings'
 
 // HashRouter a propósito: es una herramienta interna servida como estático en
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/overview" element={<Overview />} />
           <Route path="/users" element={<UsersPage />} />
           <Route path="/users/:id" element={<UserDetailPage />} />
+          <Route path="/gyms" element={<Gyms />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/engagement" element={<Engagement />} />
           <Route path="/monetization" element={<Monetization />} />

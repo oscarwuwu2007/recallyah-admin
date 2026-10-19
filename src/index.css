@@ -18,37 +18,37 @@
   color-scheme: light;
 
   /* Superficies */
-  --bg: #fafaf9;
-  --surface: #ffffff;
-  --surface-2: #f4f4f3;
-  --border: #ececea;
-  --border-strong: #dcdcd9;
+  --bg: #ebe4d6;
+  --surface: #faf7f0;
+  --surface-2: #f1ebdf;
+  --border: rgba(60, 45, 30, 0.12);
+  --border-strong: rgba(60, 45, 30, 0.24);
 
   /* Texto */
-  --text: #1b1b1a;
-  --text-2: #5f5f5c;
-  --text-3: #94948f;
+  --text: #1b1018;
+  --text-2: #554b45;
+  --text-3: #82786e;
 
   /* Acento = tinta (negro). Se usa poco y a propósito. */
-  --accent: #1b1b1a;
-  --accent-deep: #000000;
-  --accent-soft: #f1f1ef;
-  --accent-text: #1b1b1a;
+  --accent: #8e2f4b;
+  --accent-deep: #742540;
+  --accent-soft: rgba(142, 47, 75, 0.09);
+  --accent-text: #8e2f4b;
   --on-accent: #ffffff;
 
   /* Estados */
-  --danger: #dc2626;
-  --danger-deep: #b91c1c;
-  --danger-soft: #fdecec;
-  --danger-text: #b42318;
+  --danger: #c4385a;
+  --danger-deep: #a32c4a;
+  --danger-soft: rgba(239, 90, 120, 0.13);
+  --danger-text: #b3304f;
 
   --done: #15803d;
   --done-deep: #166534;
-  --done-soft: #e9f5ec;
+  --done-soft: rgba(34, 197, 94, 0.16);
   --done-text: #15803d;
 
   --warn: #b45309;
-  --warn-soft: #fbf1e3;
+  --warn-soft: rgba(245, 158, 66, 0.16);
   --warn-text: #b45309;
 
   /* Colores por sección (iconos del sidebar) — ayudan a ubicarse de un vistazo.
@@ -59,10 +59,10 @@
   --hue-waitlist: #d97706;
   --hue-muted: #a2a29d;
 
-  --shadow-1: 0 1px 2px rgba(24, 24, 23, 0.05);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.05);
   --shadow-pop: 0 10px 34px rgba(24, 24, 23, 0.13), 0 2px 6px rgba(24, 24, 23, 0.06);
 
-  --sidebar-w: 236px;
+  --sidebar-w: 244px;
 }
 
 * {
@@ -80,7 +80,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -212,7 +212,8 @@ select:focus-visible,
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 20px;
+  box-shadow: var(--shadow-1);
 }
 
 @layer components {
@@ -222,7 +223,7 @@ select:focus-visible,
   .btn-danger,
   .btn-danger-solid,
   .btn-ghost {
-    @apply inline-flex select-none items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary:not(:disabled):active,
   .btn-secondary:not(:disabled):active,
@@ -275,7 +276,7 @@ select:focus-visible,
 
   .input-base,
   .input {
-    @apply w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors focus:outline-none;
+    @apply w-full rounded-xl border bg-surface px-3.5 py-3 text-sm text-ink placeholder:text-ink-faint transition-colors focus:outline-none;
     border-color: var(--border-strong);
   }
   .input-base:focus,
@@ -285,7 +286,7 @@ select:focus-visible,
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold;
     border-color: var(--border);
   }
   .badge-neutral {

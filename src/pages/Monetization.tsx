@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import PageHeader from '../components/ui/PageHeader'
+import MetricsTabs from '../components/ui/MetricsTabs'
 import Metric, { SectionTitle } from '../components/ui/Metric'
 import { LoadingBlock } from '../components/ui/Spinner'
 import EmptyState from '../components/ui/EmptyState'
@@ -17,8 +18,9 @@ export default function Monetization() {
 
   return (
     <div>
+      <MetricsTabs />
       <PageHeader
-        title="Monetización"
+        title="Ingresos"
         description="Free vs. Pro, suscriptores e ingresos netos de la comisión de tienda."
         actions={
           <Link to="/gcoins" className="btn-secondary">

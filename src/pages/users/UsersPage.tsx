@@ -9,7 +9,7 @@ import { useAsync } from '../../lib/useAsync'
 import { useDebounced } from '../../lib/useDebounced'
 import { getUserList } from '../../lib/api'
 import type { UserListRow, UserPlanFilter, UserSort } from '../../lib/api'
-import { formatDia, formatFecha } from '../../lib/format'
+import { formatDia } from '../../lib/format'
 
 const PLANS: { id: UserPlanFilter; label: string }[] = [
   { id: '', label: 'Todos' },
@@ -20,11 +20,6 @@ const PLANS: { id: UserPlanFilter; label: string }[] = [
 ]
 
 const LIMIT = 25
-
-function platformLabel(p: string | null) {
-  if (!p) return null
-  return p === 'ios' ? 'iOS' : p === 'android' ? 'Android' : p === 'web' ? 'Web' : p
-}
 
 function PlanBadge({ u }: { u: UserListRow }) {
   if (!u.isPro) return <span className="badge badge-neutral">Free</span>
@@ -127,7 +122,7 @@ export default function UsersPage() {
         ))}
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
         {res.error ? (
           <p className="p-4 text-sm font-medium text-danger-text">{res.error}</p>
         ) : res.loading && !data ? (
@@ -151,8 +146,6 @@ export default function UsersPage() {
                       <p className="truncate text-sm font-medium text-ink">{u.email}</p>
                       <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
                         <PlanBadge u={u} />
-                        {platformLabel(u.platform) && <span>{platformLabel(u.platform)}</span>}
-                        <span className="tnum">racha {u.streak} d</span>
                         <span className="tnum">activo {formatDia(u.lastActivity)}</span>
                       </p>
                     </div>
@@ -169,9 +162,7 @@ export default function UsersPage() {
                   <tr>
                     <SortHead col="email">Usuario</SortHead>
                     <th>Plan</th>
-                    <th>Plataforma</th>
                     <SortHead col="lastActive">Última actividad</SortHead>
-                    <SortHead col="streak">Racha</SortHead>
                     <SortHead col="joined">Registrado</SortHead>
                   </tr>
                 </thead>
@@ -185,15 +176,11 @@ export default function UsersPage() {
                       <td>
                         <PlanBadge u={u} />
                       </td>
-                      <td className="text-ink-soft">
-                        {platformLabel(u.platform) ?? <span className="text-ink-faint">—</span>}
-                      </td>
                       <td className="whitespace-nowrap tnum text-ink-soft">
                         {formatDia(u.lastActivity)}
                       </td>
-                      <td className="tnum text-ink-soft">{u.streak} d</td>
                       <td className="whitespace-nowrap tnum text-ink-soft">
-                        {formatFecha(u.createdAt)}
+                        {formatDia(u.createdAt)}
                       </td>
                     </tr>
                   ))}

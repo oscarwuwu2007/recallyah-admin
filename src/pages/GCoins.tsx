@@ -1,4 +1,5 @@
 import PageHeader from '../components/ui/PageHeader'
+import MetricsTabs from '../components/ui/MetricsTabs'
 import Metric, { SectionTitle } from '../components/ui/Metric'
 import { LoadingBlock } from '../components/ui/Spinner'
 import { useAuth } from '../data/auth'
@@ -13,6 +14,7 @@ export default function GCoins() {
 
   return (
     <div>
+      <MetricsTabs />
       <PageHeader
         title="GCoins"
         description="La economía de monedas: cuántas circulan, se emiten y se gastan."

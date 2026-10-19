@@ -1,4 +1,5 @@
 import PageHeader from '../components/ui/PageHeader'
+import MetricsTabs from '../components/ui/MetricsTabs'
 import Metric, { SectionTitle } from '../components/ui/Metric'
 import MiniBars from '../components/ui/MiniBars'
 import { LoadingBlock } from '../components/ui/Spinner'
@@ -15,7 +16,8 @@ export default function Engagement() {
 
   return (
     <div>
-      <PageHeader title="Engagement" description="Constancia: rachas y hábitos." />
+      <MetricsTabs />
+      <PageHeader title="Constancia" description="Constancia: rachas y hábitos." />
 
       {e.error && <p className="mb-4 text-sm font-medium text-danger-text">{e.error}</p>}
 

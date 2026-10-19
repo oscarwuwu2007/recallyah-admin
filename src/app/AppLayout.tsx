@@ -1,15 +1,12 @@
-import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { Menu } from 'lucide-react'
+import { LogOut } from 'lucide-react'
+import { useAuth } from '../data/auth'
 import Sidebar from './Sidebar'
-import MobileMenu from './MobileMenu'
+import BottomNav from './BottomNav'
 
 export default function AppLayout() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
-
-  // Cerrar el menú al navegar.
-  useEffect(() => setMenuOpen(false), [pathname])
+  const { logout } = useAuth()
 
   return (
     <div className="flex h-full w-full overflow-hidden">
@@ -18,31 +15,31 @@ export default function AppLayout() {
         <Sidebar />
       </div>
 
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
-
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Barra superior — solo móvil, fija arriba */}
+        {/* Barra superior — solo celular y tableta */}
         <header className="z-20 flex shrink-0 items-center gap-3 border-b border-line bg-surface px-4 py-2.5 lg:hidden">
+          <img src="/logo.png" alt="" className="h-8 w-8" />
+          <span className="flex-1 text-[15px] font-bold tracking-tight text-ink">Recallyah Admin</span>
           <button
-            onClick={() => setMenuOpen(true)}
-            aria-label="Abrir menú"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft hover:bg-surface-2"
+            onClick={logout}
+            aria-label="Cerrar sesión"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-ink-soft hover:bg-surface-2"
           >
-            <Menu size={20} />
+            <LogOut size={19} />
           </button>
-          <img src="/logo.png" alt="" className="h-7 w-7" />
-          <span className="text-[15px] font-bold tracking-tight text-ink">Recallyah Admin</span>
         </header>
 
         <main className="flex-1 overflow-y-auto">
           <div
             key={pathname}
-            className="anim-page mx-auto w-full max-w-content px-4 py-6 sm:px-8 sm:py-9 lg:px-10"
+            className="anim-page mx-auto w-full max-w-content px-4 pb-28 pt-6 sm:px-8 sm:pt-9 lg:px-10 lg:pb-12"
           >
             <Outlet />
           </div>
         </main>
       </div>
+
+      <BottomNav />
     </div>
   )
 }

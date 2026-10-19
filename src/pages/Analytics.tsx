@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import PageHeader from '../components/ui/PageHeader'
+import MetricsTabs from '../components/ui/MetricsTabs'
 import Metric, { SectionTitle } from '../components/ui/Metric'
 import MiniBars from '../components/ui/MiniBars'
 import { LoadingBlock } from '../components/ui/Spinner'
@@ -31,6 +32,7 @@ export default function Analytics() {
 
   return (
     <div>
+      <MetricsTabs />
       <PageHeader
         title="Analíticas"
         description="Altas y usuarios activos en el tiempo."

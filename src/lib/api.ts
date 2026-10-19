@@ -248,3 +248,35 @@ export function adjustCoins(
     body: { currency, delta, reason },
   })
 }
+
+// ── Gimnasios (seguimiento y cobro a mano) ──────────────────────────────────
+export interface GymRow {
+  id: string
+  name: string
+  location: string | null
+  country: string
+  owner: { name: string | null; phone: string | null; email: string | null }
+  activeMembers: number
+  staffCount: number
+  /** Sedes activas: cada una es un plan a cobrar. */
+  branches: number
+  setup: { stage: 'registered' | 'configuring' | 'ready'; done: number; total: number }
+  billing: {
+    stage: 'trial' | 'active' | 'grace' | 'readonly' | 'suspended'
+    coveredUntil: string
+    overdueDays: number
+    daysLeft: number
+    paidUntil: string | null
+  }
+  adminNotes: string | null
+  createdAt: string
+  disabledAt: string | null
+}
+
+export function getGyms(token: string): Promise<GymRow[]> {
+  return request('/admin/gyms', { token })
+}
+
+export function setGymBilling(token: string, id: string, body: { paidUntil: string | null; adminNotes: string | null }): Promise<{ ok: true }> {
+  return request(`/admin/gyms/${encodeURIComponent(id)}/billing`, { method: 'POST', token, body })
+}
