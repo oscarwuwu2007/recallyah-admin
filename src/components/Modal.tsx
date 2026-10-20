@@ -8,11 +8,13 @@ interface ModalProps {
   onClose: () => void
   title: string
   children: ReactNode
+  /** Ancho: md (formularios) o lg (fichas con mucha información). */
+  size?: 'md' | 'lg'
 }
 
 // Diálogo. Portal a <body> (se escapa de cualquier transform/overflow de un
 // ancestro). En móvil es una hoja desde abajo; en escritorio, centrado.
-export default function Modal({ open, onClose, title, children }: ModalProps) {
+export default function Modal({ open, onClose, title, children, size = 'md' }: ModalProps) {
   useEffect(() => {
     if (!open) return
     const prev = document.body.style.overflow
@@ -32,7 +34,7 @@ export default function Modal({ open, onClose, title, children }: ModalProps) {
       className="anim-in fixed inset-0 z-[100] flex items-end justify-center bg-[rgba(24,24,23,0.45)] sm:items-center sm:p-6"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="anim-pop flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl bg-surface shadow-pop sm:max-h-[85vh] sm:rounded-2xl">
+      <div className={`anim-pop flex max-h-[88vh] w-full ${size === 'lg' ? 'max-w-3xl' : 'max-w-md'} flex-col overflow-hidden rounded-t-2xl bg-surface shadow-pop sm:max-h-[85vh] sm:rounded-2xl`}>
         <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-3.5">
           <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
           <button

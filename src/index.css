@@ -15,54 +15,114 @@
    =========================================================================== */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
   /* Superficies */
-  --bg: #ebe4d6;
-  --surface: #faf7f0;
-  --surface-2: #f1ebdf;
-  --border: rgba(60, 45, 30, 0.12);
-  --border-strong: rgba(60, 45, 30, 0.24);
+  --bg: #120d11;
+  --surface: #1b141a;
+  --surface-2: #261c24;
+  --border: rgba(255, 235, 245, 0.10);
+  --border-strong: rgba(255, 235, 245, 0.22);
 
   /* Texto */
-  --text: #1b1018;
-  --text-2: #554b45;
-  --text-3: #82786e;
+  --text: #f4ecf0;
+  --text-2: #c4b8bf;
+  --text-3: #8f8389;
 
   /* Acento = tinta (negro). Se usa poco y a propósito. */
-  --accent: #8e2f4b;
-  --accent-deep: #742540;
-  --accent-soft: rgba(142, 47, 75, 0.09);
-  --accent-text: #8e2f4b;
-  --on-accent: #ffffff;
+  --accent: #e0708f;
+  --accent-deep: #c85878;
+  --accent-soft: rgba(224, 112, 143, 0.14);
+  --accent-text: #ee8fa9;
+  --on-accent: #1b0d14;
 
   /* Estados */
   --danger: #c4385a;
   --danger-deep: #a32c4a;
   --danger-soft: rgba(239, 90, 120, 0.13);
-  --danger-text: #b3304f;
+  --danger-text: #f08099;
 
   --done: #15803d;
   --done-deep: #166534;
   --done-soft: rgba(34, 197, 94, 0.16);
-  --done-text: #15803d;
+  --done-text: #4ade80;
 
   --warn: #b45309;
   --warn-soft: rgba(245, 158, 66, 0.16);
-  --warn-text: #b45309;
+  --warn-text: #fbbf6a;
 
   /* Colores por sección (iconos del sidebar) — ayudan a ubicarse de un vistazo.
      Sin violeta. */
-  --hue-home: #1b1b1a;
-  --hue-users: #2563eb;
-  --hue-log: #475569;
-  --hue-waitlist: #d97706;
-  --hue-muted: #a2a29d;
+  --hue-home: #f4ecf0;
+  --hue-users: #6b9bff;
+  --hue-log: #94a3b8;
+  --hue-waitlist: #f59e42;
+  --hue-muted: #6f6a70;
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.05);
   --shadow-pop: 0 10px 34px rgba(24, 24, 23, 0.13), 0 2px 6px rgba(24, 24, 23, 0.06);
 
-  --sidebar-w: 244px;
+  --sidebar-w: 72px;
+}
+
+/* Modo claro: se activa con data-theme="light" en <html> (ver ThemeToggle). */
+:root[data-theme='light'] {
+  color-scheme: light;
+  /* Fondo beige; tarjetas más claras para que se despeguen. */
+  --bg: #efe6d6;
+  --surface: #fbf7ee;
+  --surface-2: #e8dec9;
+  --border: rgba(70, 52, 30, 0.14);
+  --border-strong: rgba(70, 52, 30, 0.3);
+  --text: #231b12;
+  --text-2: #5b4d3b;
+  --text-3: #8a7a64;
+  /* Un color por significado: azul = acción, verde = bien, ámbar = atención, rojo = problema. */
+  --accent: #2456c8;
+  --accent-deep: #1b44a3;
+  --accent-soft: rgba(36, 86, 200, 0.11);
+  --accent-text: #1d4ab4;
+  --on-accent: #ffffff;
+  --danger: #c62828;
+  --danger-deep: #a11e1e;
+  --danger-soft: rgba(198, 40, 40, 0.1);
+  --danger-text: #b01f1f;
+  --done: #15803d;
+  --done-soft: rgba(21, 128, 61, 0.13);
+  --done-text: #136c34;
+  --warn: #b45309;
+  --warn-soft: rgba(217, 119, 6, 0.16);
+  --warn-text: #9a4a05;
+  --hue-home: #231b12;
+  --shadow-1: 0 1px 2px rgba(70, 52, 30, 0.07), 0 1px 3px rgba(70, 52, 30, 0.08);
+  --shadow-pop: 0 10px 34px rgba(70, 52, 30, 0.2), 0 2px 6px rgba(70, 52, 30, 0.1);
+}
+
+/* Scroll moderno: fino, redondeado, casi invisible hasta que se usa. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text) 38%, transparent);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 * {
@@ -79,7 +139,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -217,61 +277,70 @@ select:focus-visible,
 }
 
 @layer components {
-  /* Todos los botones: mismo gesto de presión (baja un pelo), transición corta. */
+  /* Botones: misma altura (46px), esquinas 16px, peso 600; presión suave. */
   .btn-primary,
   .btn-secondary,
   .btn-danger,
   .btn-danger-solid,
   .btn-ghost {
-    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex min-h-[46px] select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-[15px] font-semibold leading-none transition duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary:not(:disabled):active,
   .btn-secondary:not(:disabled):active,
   .btn-danger:not(:disabled):active,
   .btn-danger-solid:not(:disabled):active,
   .btn-ghost:not(:disabled):active {
-    transform: scale(0.97);
+    transform: translateY(1px) scale(0.985);
   }
 
   .btn-primary {
-    background: var(--accent);
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent-deep) 100%);
     color: var(--on-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(0, 0, 0, 0.35),
+      0 4px 14px -6px var(--accent);
   }
   .btn-primary:not(:disabled):hover {
-    background: var(--accent-deep);
+    filter: brightness(1.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 1px 2px rgba(0, 0, 0, 0.35),
+      0 6px 18px -6px var(--accent);
   }
 
   .btn-secondary {
-    @apply border font-medium;
-    background: var(--surface);
-    border-color: var(--border-strong);
+    background: var(--surface-2);
     color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--border-strong), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
   .btn-secondary:not(:disabled):hover {
-    background: var(--surface-2);
+    background: color-mix(in srgb, var(--surface-2) 70%, var(--text) 10%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 38%, transparent);
   }
 
   .btn-danger {
-    @apply border font-medium;
-    background: var(--surface);
-    border-color: var(--border-strong);
+    background: var(--danger-soft);
     color: var(--danger-text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger-text) 28%, transparent);
   }
   .btn-danger:not(:disabled):hover {
-    background: var(--danger-soft);
-    border-color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 30%, transparent);
+    box-shadow: inset 0 0 0 1px var(--danger-text);
   }
 
   .btn-danger-solid {
     background: var(--danger);
     color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.35);
   }
   .btn-danger-solid:not(:disabled):hover {
     background: var(--danger-deep);
   }
 
   .btn-ghost {
-    @apply px-3 font-medium text-ink-soft hover:bg-surface-2 hover:text-ink;
+    @apply px-4 text-ink-soft hover:bg-surface-2 hover:text-ink;
+  }
+
+  /* Variante compacta para acciones dentro de filas y tablas. */
+  .btn-sm {
+    @apply min-h-[38px] gap-1.5 rounded-[10px] px-3.5 text-[13px];
   }
 
   .input-base,

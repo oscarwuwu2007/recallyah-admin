@@ -38,7 +38,7 @@ function messageOf(data: unknown): string {
 
 export async function request<T>(
   path: string,
-  options: { method?: 'GET' | 'POST'; body?: unknown; token?: string | null } = {},
+  options: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown; token?: string | null } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   if (options.token) headers.Authorization = `Bearer ${options.token}`
@@ -57,6 +57,15 @@ export async function request<T>(
 
   const text = await res.text()
   const data: unknown = text ? JSON.parse(text) : null
+  if (res.status === 401 && options.token) {
+    // Token vencido: se limpia la sesión guardada y se vuelve al login.
+    try {
+      localStorage.removeItem('recallyah-admin-session')
+    } catch {
+      /* nada */
+    }
+    window.location.reload()
+  }
   if (!res.ok) throw new ApiError(res.status, messageOf(data))
   return data as T
 }
@@ -280,3 +289,128 @@ export function getGyms(token: string): Promise<GymRow[]> {
 export function setGymBilling(token: string, id: string, body: { paidUntil: string | null; adminNotes: string | null }): Promise<{ ok: true }> {
   return request(`/admin/gyms/${encodeURIComponent(id)}/billing`, { method: 'POST', token, body })
 }
+
+// ── Acceso (quién soy y qué puedo ver) ──────────────────────────────────────
+export interface AdminAccess {
+  roles: string[]
+  /** País que administra un encargado regional; null = dueño de Recallyah. */
+  region: 'CR' | 'MX' | null
+}
+
+export function getMe(token: string): Promise<AdminAccess> {
+  return request('/admin/me', { token })
+}
+
+// ── Hoja de seguimiento de gimnasios contactados ────────────────────────────
+export interface GymLead {
+  id: string
+  country: 'CR' | 'MX'
+  name: string
+  city: string | null
+  contactName: string | null
+  phone: string | null
+  email: string | null
+  instagram: string | null
+  status: 'pending' | 'contacted' | 'replied' | 'demo' | 'signed' | 'rejected'
+  contactedAt: string | null
+  nextStep: string | null
+  notes: string | null
+  parentId: string | null
+}
+
+export const getGymLeads = (token: string): Promise<GymLead[]> => request('/admin/gym-leads', { token })
+
+export const createGymLead = (token: string, body: Partial<GymLead>): Promise<GymLead> =>
+  request('/admin/gym-leads', { method: 'POST', token, body })
+
+export const updateGymLead = (token: string, id: string, body: Partial<GymLead>): Promise<GymLead> =>
+  request(`/admin/gym-leads/${encodeURIComponent(id)}`, { method: 'PATCH', token, body })
+
+export const deleteGymLead = (token: string, id: string): Promise<{ ok: true }> =>
+  request(`/admin/gym-leads/${encodeURIComponent(id)}`, { method: 'DELETE', token })
+
+// ── Sedes de un gimnasio (sub-gimnasios) ────────────────────────────────────
+export interface GymBranchRow {
+  id: string
+  name: string
+  address: string | null
+  phone: string | null
+  plan: string
+  isMain: boolean
+  active: boolean
+  activeMembers: number
+}
+
+export const getGymBranches = (token: string, gymId: string): Promise<GymBranchRow[]> =>
+  request(`/admin/gyms/${encodeURIComponent(gymId)}/branches`, { token })
+
+// ── Panel de gimnasios (negocios, planes que se les cobra y cobros) ─────────
+export interface PlatformPlan {
+  id: string
+  code: string
+  name: string
+  maxMembers: number | null
+  /** null = no tiene permiso para ver precios. */
+  priceCrc: number | null
+  priceMxn: number | null
+  active: boolean
+}
+
+export interface BoardBranch {
+  id: string
+  name: string
+  address: string | null
+  plan: string
+  isMain: boolean
+  active: boolean
+  activeMembers: number
+  price: number | null
+}
+
+export interface BoardGym extends GymRow {
+  currency: 'CRC' | 'MXN'
+  manager: { name: string | null; phone: string | null; email: string | null }
+  staff: { email: string; name: string | null; role: 'OWNER' | 'MANAGER' | 'TRAINER' }[]
+  branchList: BoardBranch[]
+  /** Lo que se le cobra al mes (suma de sus sedes activas). null = sin permiso. */
+  monthly: number | null
+  lastPayment: { amount: number; createdAt: string } | null
+}
+
+export interface BoardPayment {
+  id: string
+  gymId: string
+  gymName: string
+  amount: number
+  currency: string
+  months: number
+  note: string | null
+  newPaidUntil: string
+  createdAt: string
+  by: string
+}
+
+export interface GymBoard {
+  plans: PlatformPlan[]
+  gyms: BoardGym[]
+  money: null | {
+    collected: Record<string, number>
+    collectedThisMonth: Record<string, number>
+    payments: BoardPayment[]
+  }
+}
+
+const B = '/admin/gym-board'
+export const getGymBoard = (token: string): Promise<GymBoard> => request(B, { token })
+export const createPlatformPlan = (token: string, body: Partial<PlatformPlan> & { code: string; name: string }) =>
+  request<PlatformPlan>(`${B}/plans`, { method: 'POST', token, body })
+export const updatePlatformPlan = (token: string, id: string, body: Partial<PlatformPlan>) =>
+  request<PlatformPlan>(`${B}/plans/${encodeURIComponent(id)}`, { method: 'PATCH', token, body })
+export const deletePlatformPlan = (token: string, id: string) =>
+  request<{ ok: true }>(`${B}/plans/${encodeURIComponent(id)}`, { method: 'DELETE', token })
+export const setBranchPlanAdmin = (token: string, gymId: string, branchId: string, plan: string) =>
+  request<{ ok: true }>(`${B}/${encodeURIComponent(gymId)}/branches/${encodeURIComponent(branchId)}/plan`, { method: 'POST', token, body: { plan } })
+export const registerGymPayment = (token: string, gymId: string, body: { months?: number; amount?: number; note?: string }) =>
+  request<{ ok: true; amount: number; paidUntil: string }>(`${B}/${encodeURIComponent(gymId)}/payment`, { method: 'POST', token, body })
+export const setGymDisabledAdmin = (token: string, gymId: string, disabled: boolean) =>
+  request<{ ok: true }>(`/admin/gyms/${encodeURIComponent(gymId)}/${disabled ? 'disable' : 'enable'}`, { method: 'POST', token })

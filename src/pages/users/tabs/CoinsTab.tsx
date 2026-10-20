@@ -40,7 +40,7 @@ export default function CoinsTab({ bundle, ctx }: { bundle: UserBundle; ctx: Use
       <button
         onClick={() => setOpen(true)}
         disabled={!canAct}
-        className="btn-primary w-full py-3 sm:w-auto"
+        className="btn-primary w-full sm:w-auto"
       >
         Ajustar saldo
       </button>

@@ -38,6 +38,7 @@ export interface Monetization {
     paidConversionPct: number
   }
   subscriptionsBySource: { apple: number; google: number; manual: number }
+  regalados: { panel: number; gym: number }
   subscribers: Subscriber[]
   revenue: {
     currency: string
@@ -103,3 +104,28 @@ export const getEconomy = (token: string) =>
 
 export const getEngagement = (token: string) =>
   request<Engagement>('/admin/metrics/engagement', { token })
+
+export interface Inicio {
+  from: string
+  to: string
+  active: { today: number; last7d: number; last30d: number }
+  range: {
+    newUsers: number
+    activeUsers: number
+    completions: number
+    completionsPerActiveUser: number
+    usersWhoCompleted: number
+  }
+  habits: { avgPerUser: number; avgPerUserWithHabits: number; usersWithHabits: number }
+  overLimit: {
+    freeUsers: number
+    any: number
+    routines: number
+    habits: number
+    events: number
+    limits: { routine: number; habit: number; event: number }
+  }
+}
+
+export const getInicio = (token: string, from: string, to: string) =>
+  request<Inicio>(`/admin/metrics/inicio?from=${from}&to=${to}`, { token })

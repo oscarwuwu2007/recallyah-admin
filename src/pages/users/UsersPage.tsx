@@ -200,14 +200,14 @@ export default function UsersPage() {
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1 || res.loading}
-              className="btn-secondary px-2.5 py-1 text-xs"
+              className="btn-secondary btn-sm"
             >
               Anterior
             </button>
             <button
               onClick={() => setPage((p) => p + 1)}
               disabled={page >= data.pages || res.loading}
-              className="btn-secondary px-2.5 py-1 text-xs"
+              className="btn-secondary btn-sm"
             >
               Siguiente
             </button>

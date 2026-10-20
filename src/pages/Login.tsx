@@ -5,8 +5,8 @@ import Spinner from '../components/ui/Spinner'
 
 export default function Login() {
   const { login } = useAuth()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [email, setEmail] = useState(import.meta.env.DEV ? ((import.meta.env.VITE_DEV_LOGIN_EMAIL as string | undefined) ?? '') : '')
+  const [password, setPassword] = useState(import.meta.env.DEV ? ((import.meta.env.VITE_DEV_LOGIN_PASSWORD as string | undefined) ?? '') : '')
   const [verPass, setVerPass] = useState(false)
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -85,7 +85,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={!email.trim() || !password || cargando}
-            className="btn-primary mt-2 w-full py-2.5"
+            className="btn-primary mt-2 w-full"
           >
             {cargando ? <Spinner size={16} /> : 'Ingresar'}
           </button>

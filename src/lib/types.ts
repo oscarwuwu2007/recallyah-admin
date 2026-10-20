@@ -54,7 +54,7 @@ export interface UserProfileSummary {
 // personajes de racha del juego (princesa/mago/ninja) — no hay otro tipo de
 // personaje en el dominio.
 export type GeckoType = 'princesa' | 'mago' | 'ninja'
-export type GeckoSource = 'purchase' | 'manual'
+export type GeckoSource = 'purchase' | 'manual' | 'chest'
 
 export interface GeckoStatus {
   type: GeckoType

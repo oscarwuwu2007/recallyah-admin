@@ -34,7 +34,7 @@ export default function Analytics() {
     <div>
       <MetricsTabs />
       <PageHeader
-        title="Analíticas"
+        title="Crecimiento"
         description="Altas y usuarios activos en el tiempo."
         actions={
           <div className="flex gap-1 rounded-lg border border-line-strong p-0.5">

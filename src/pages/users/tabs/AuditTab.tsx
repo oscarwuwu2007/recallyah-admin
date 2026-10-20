@@ -55,14 +55,14 @@ export default function AuditTab({ ctx }: { ctx: UserActionCtx }) {
             <button
               onClick={() => setOffset((o) => Math.max(0, o - LIMIT))}
               disabled={offset === 0 || page.loading}
-              className="btn-secondary px-2.5 py-1 text-xs"
+              className="btn-secondary btn-sm"
             >
               Anterior
             </button>
             <button
               onClick={() => setOffset((o) => o + LIMIT)}
               disabled={to >= total || page.loading}
-              className="btn-secondary px-2.5 py-1 text-xs"
+              className="btn-secondary btn-sm"
             >
               Siguiente
             </button>

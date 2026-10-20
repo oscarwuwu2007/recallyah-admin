@@ -16,6 +16,7 @@ export function proRevokeBlock(status: UserSubscriptionStatus): string | null {
 // Ídem para geckos: el backend solo revoca source='manual'.
 export function geckoRevokeBlock(g: GeckoStatus): string | null {
   if (!g.owned) return 'No está registrado en el servidor'
+  if (g.source === 'chest') return 'Salió de un cofre; no se puede revocar desde el backoffice'
   if (g.source !== 'manual') return 'Se compró con monedas; no se puede revocar desde el backoffice'
   return null
 }
@@ -23,5 +24,6 @@ export function geckoRevokeBlock(g: GeckoStatus): string | null {
 export function comoConsiguioGecko(g: GeckoStatus): string {
   if (g.source === 'purchase') return `Comprado (${g.paidAmount} ${g.paidIn})`
   if (g.source === 'manual') return 'Otorgado manual (backoffice)'
-  return 'No registrado en el servidor'
+  if (g.source === 'chest') return 'Ganado en un cofre'
+  return 'Sin registrar (puede estar desbloqueado por racha en la app)'
 }
