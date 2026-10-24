@@ -366,8 +366,10 @@ export interface PlatformPlan {
   name: string
   maxMembers: number | null
   /** null = no tiene permiso para ver precios. */
-  priceCrc: number | null
-  priceMxn: number | null
+  priceCrcFounder: number | null
+  priceMxnFounder: number | null
+  priceCrcNormal: number | null
+  priceMxnNormal: number | null
   active: boolean
 }
 
@@ -384,6 +386,8 @@ export interface BoardBranch {
 
 export interface BoardGym extends GymRow {
   currency: 'CRC' | 'MXN'
+  /** Precio founder (early adopter) en vez del normal del plan de cada sede. */
+  isFounder: boolean
   manager: { name: string | null; phone: string | null; email: string | null }
   staff: { email: string; name: string | null; role: 'OWNER' | 'MANAGER' | 'TRAINER' }[]
   branchList: BoardBranch[]
@@ -433,6 +437,8 @@ export const registerGymPayment = (token: string, gymId: string, body: { months?
   request<{ ok: true; amount: number; paidUntil: string }>(`${B}/${encodeURIComponent(gymId)}/payment`, { method: 'POST', token, body })
 export const setGymDisabledAdmin = (token: string, gymId: string, disabled: boolean) =>
   request<{ ok: true }>(`/admin/gyms/${encodeURIComponent(gymId)}/${disabled ? 'disable' : 'enable'}`, { method: 'POST', token })
+export const setGymFounderAdmin = (token: string, gymId: string, founder: boolean) =>
+  request<{ ok: true }>(`/admin/gyms/${encodeURIComponent(gymId)}/founder`, { method: 'POST', token, body: { founder } })
 
 export interface GymSession {
   id: string

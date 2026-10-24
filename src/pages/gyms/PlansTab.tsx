@@ -9,7 +9,7 @@ import type { GymBoard, PlatformPlan } from '../../lib/api'
 export default function PlansTab({ data, onChanged }: { data: GymBoard; onChanged: () => void }) {
   const { token } = useAuth()
   const [msg, setMsg] = useState('')
-  const [draft, setDraft] = useState({ code: '', name: '', maxMembers: '', priceCrc: '', priceMxn: '' })
+  const [draft, setDraft] = useState({ code: '', name: '', maxMembers: '', priceCrcFounder: '', priceMxnFounder: '', priceCrcNormal: '', priceMxnNormal: '' })
 
   const usage = (code: string) => data.gyms.reduce((n, g) => n + g.branchList.filter((b) => b.active && b.plan === code).length, 0)
 
@@ -31,10 +31,12 @@ export default function PlansTab({ data, onChanged }: { data: GymBoard; onChange
         code: draft.code,
         name: draft.name,
         maxMembers: num(draft.maxMembers) ?? null,
-        priceCrc: num(draft.priceCrc) ?? 0,
-        priceMxn: num(draft.priceMxn) ?? 0,
+        priceCrcFounder: num(draft.priceCrcFounder) ?? 0,
+        priceMxnFounder: num(draft.priceMxnFounder) ?? 0,
+        priceCrcNormal: num(draft.priceCrcNormal) ?? 0,
+        priceMxnNormal: num(draft.priceMxnNormal) ?? 0,
       })
-      setDraft({ code: '', name: '', maxMembers: '', priceCrc: '', priceMxn: '' })
+      setDraft({ code: '', name: '', maxMembers: '', priceCrcFounder: '', priceMxnFounder: '', priceCrcNormal: '', priceMxnNormal: '' })
     })
   }
 
@@ -47,13 +49,15 @@ export default function PlansTab({ data, onChanged }: { data: GymBoard; onChange
 
       <Card flush>
         <div className="overflow-x-auto">
-          <table className="tbl min-w-[780px]">
+          <table className="tbl min-w-[980px]">
             <thead>
               <tr>
                 <th>Plan</th>
                 <th>Hasta (clientes)</th>
-                <th>Precio al mes ₡ (CR)</th>
-                <th>Precio al mes $ (MX)</th>
+                <th>Founder ₡</th>
+                <th>Founder $MX</th>
+                <th>Normal ₡</th>
+                <th>Normal $MX</th>
                 <th>Sedes</th>
                 <th>Activo</th>
                 <th />
@@ -80,10 +84,16 @@ export default function PlansTab({ data, onChanged }: { data: GymBoard; onChange
                   <input className="input !w-28" type="number" min={1} placeholder="Sin tope" value={draft.maxMembers} onChange={(e) => setDraft({ ...draft, maxMembers: e.target.value })} />
                 </td>
                 <td>
-                  <input className="input !w-32" type="number" min={0} placeholder="0" value={draft.priceCrc} onChange={(e) => setDraft({ ...draft, priceCrc: e.target.value })} />
+                  <input className="input !w-28" type="number" min={0} placeholder="0" value={draft.priceCrcFounder} onChange={(e) => setDraft({ ...draft, priceCrcFounder: e.target.value })} />
                 </td>
                 <td>
-                  <input className="input !w-32" type="number" min={0} placeholder="0" value={draft.priceMxn} onChange={(e) => setDraft({ ...draft, priceMxn: e.target.value })} />
+                  <input className="input !w-28" type="number" min={0} placeholder="0" value={draft.priceMxnFounder} onChange={(e) => setDraft({ ...draft, priceMxnFounder: e.target.value })} />
+                </td>
+                <td>
+                  <input className="input !w-28" type="number" min={0} placeholder="0" value={draft.priceCrcNormal} onChange={(e) => setDraft({ ...draft, priceCrcNormal: e.target.value })} />
+                </td>
+                <td>
+                  <input className="input !w-28" type="number" min={0} placeholder="0" value={draft.priceMxnNormal} onChange={(e) => setDraft({ ...draft, priceMxnNormal: e.target.value })} />
                 </td>
                 <td colSpan={3}>
                   <button className="btn-primary btn-sm" disabled={!draft.code.trim() || !draft.name.trim()} onClick={add}>
@@ -112,10 +122,16 @@ function PlanRow({ p, used, onSave, onDelete }: { p: PlatformPlan; used: number;
         <Field value={p.maxMembers?.toString() ?? ''} placeholder="Sin tope" number width="!w-28" onSave={(v) => onSave({ maxMembers: v === '' ? null : Number(v) })} />
       </td>
       <td>
-        <Field value={String(p.priceCrc ?? 0)} number width="!w-32" onSave={(v) => onSave({ priceCrc: Number(v) || 0 })} />
+        <Field value={String(p.priceCrcFounder ?? 0)} number width="!w-28" onSave={(v) => onSave({ priceCrcFounder: Number(v) || 0 })} />
       </td>
       <td>
-        <Field value={String(p.priceMxn ?? 0)} number width="!w-32" onSave={(v) => onSave({ priceMxn: Number(v) || 0 })} />
+        <Field value={String(p.priceMxnFounder ?? 0)} number width="!w-28" onSave={(v) => onSave({ priceMxnFounder: Number(v) || 0 })} />
+      </td>
+      <td>
+        <Field value={String(p.priceCrcNormal ?? 0)} number width="!w-28" onSave={(v) => onSave({ priceCrcNormal: Number(v) || 0 })} />
+      </td>
+      <td>
+        <Field value={String(p.priceMxnNormal ?? 0)} number width="!w-28" onSave={(v) => onSave({ priceMxnNormal: Number(v) || 0 })} />
       </td>
       <td className="tnum text-ink-soft">{used}</td>
       <td>

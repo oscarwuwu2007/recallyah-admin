@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import Metric from '../../components/ui/Metric'
 import { useAuth } from '../../data/auth'
-import { getGymAudit, getGymSessions, registerGymPayment, rotateGymQrAdmin, setBranchPlanAdmin, setGymBilling, setGymDisabledAdmin } from '../../lib/api'
+import { getGymAudit, getGymSessions, registerGymPayment, rotateGymQrAdmin, setBranchPlanAdmin, setGymBilling, setGymDisabledAdmin, setGymFounderAdmin } from '../../lib/api'
 import type { BoardGym, GymHistoryEvent, GymSession, PlatformPlan } from '../../lib/api'
 import { BILLING, COUNTRY, ROLE_LABEL, SETUP, fecha, fechaHora, money, waLink } from './shared'
 
@@ -112,6 +112,17 @@ export default function GymDetail({
           <span className={`badge ${b.cls}`}>{b.label}</span>
           <span className={`badge ${s.cls}`}>{s.label}</span>
           <span className="badge badge-neutral">{COUNTRY[gym.country] ?? gym.country}</span>
+          {canSeeMoney && (
+            <button
+              type="button"
+              className={`badge ${gym.isFounder ? 'badge-done' : 'badge-neutral'}`}
+              disabled={busy}
+              title="Precio founder vs. normal: clic para cambiar"
+              onClick={() => run(() => setGymFounderAdmin(token!, gym.id, !gym.isFounder))}
+            >
+              {gym.isFounder ? 'Founder' : 'Normal'}
+            </button>
+          )}
           <span className="text-xs text-ink-faint">Desde {fecha(gym.createdAt)}</span>
         </div>
       </div>
