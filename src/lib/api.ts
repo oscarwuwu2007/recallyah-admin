@@ -280,11 +280,26 @@ export interface GymRow {
   adminNotes: string | null
   createdAt: string
   disabledAt: string | null
+  qrToken: string
 }
 
 export function getGyms(token: string): Promise<GymRow[]> {
   return request('/admin/gyms', { token })
 }
+
+/** Alta de un negocio nuevo: crea el gym y la cuenta del dueño con correo+contraseña generada (se le pasa a mano). */
+export const createGymAdmin = (
+  token: string,
+  body: { name: string; ownerEmail: string; ownerName?: string; ownerPhone?: string; location?: string; country?: 'CR' | 'MX' },
+) =>
+  request<{ id: string; name: string; email: string; password: string | null; existingAccount: boolean }>('/admin/gyms', {
+    method: 'POST',
+    token,
+    body,
+  })
+
+export const rotateGymQrAdmin = (token: string, gymId: string) =>
+  request<{ ok: true }>(`/admin/gyms/${encodeURIComponent(gymId)}/rotate-qr`, { method: 'POST', token })
 
 export function setGymBilling(token: string, id: string, body: { paidUntil: string | null; adminNotes: string | null }): Promise<{ ok: true }> {
   return request(`/admin/gyms/${encodeURIComponent(id)}/billing`, { method: 'POST', token, body })
@@ -375,6 +390,10 @@ export interface BoardGym extends GymRow {
   /** Lo que se le cobra al mes (suma de sus sedes activas). null = sin permiso. */
   monthly: number | null
   lastPayment: { amount: number; createdAt: string } | null
+  /** De los clientes activos: cuántos tienen además cuenta de Recallyah (usan la app, no solo la lleva el gym). */
+  appUsers: number
+  /** De los clientes activos: cuántos llevan seguimiento InBody. */
+  inbodyMembers: number
 }
 
 export interface BoardPayment {
@@ -414,3 +433,26 @@ export const registerGymPayment = (token: string, gymId: string, body: { months?
   request<{ ok: true; amount: number; paidUntil: string }>(`${B}/${encodeURIComponent(gymId)}/payment`, { method: 'POST', token, body })
 export const setGymDisabledAdmin = (token: string, gymId: string, disabled: boolean) =>
   request<{ ok: true }>(`/admin/gyms/${encodeURIComponent(gymId)}/${disabled ? 'disable' : 'enable'}`, { method: 'POST', token })
+
+export interface GymSession {
+  id: string
+  staffName: string | null
+  staffEmail: string
+  role: 'OWNER' | 'MANAGER' | 'TRAINER'
+  ip: string | null
+  userAgent: string | null
+  createdAt: string
+}
+export const getGymSessions = (token: string, gymId: string) =>
+  request<GymSession[]>(`/admin/gyms/${encodeURIComponent(gymId)}/sessions`, { token })
+
+export interface GymHistoryEvent {
+  id: string
+  createdAt: string
+  source: 'admin' | 'board'
+  actorEmail: string
+  action: string
+  summary: string
+}
+export const getGymAudit = (token: string, gymId: string) =>
+  request<GymHistoryEvent[]>(`/admin/gyms/${encodeURIComponent(gymId)}/audit`, { token })

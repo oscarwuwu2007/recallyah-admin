@@ -21,6 +21,10 @@ export const COUNTRY = { CR: 'Costa Rica', MX: 'México' } as Record<string, str
 export const fecha = (iso: string) =>
   new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })
 
+/** Fecha + hora completas: para sesiones y otros eventos que sí importan a qué hora pasaron. */
+export const fechaHora = (iso: string) =>
+  new Date(iso).toLocaleString('es', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+
 /** ₡12.000 / $1.200 MXN */
 export function money(n: number | null | undefined, currency: string): string {
   if (n === null || n === undefined) return '—'

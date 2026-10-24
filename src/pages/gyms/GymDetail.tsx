@@ -1,13 +1,15 @@
-import { useState } from 'react'
-import Modal from '../../components/Modal'
+import { useEffect, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import Metric from '../../components/ui/Metric'
 import { useAuth } from '../../data/auth'
-import { registerGymPayment, setBranchPlanAdmin, setGymBilling, setGymDisabledAdmin } from '../../lib/api'
-import type { BoardGym, PlatformPlan } from '../../lib/api'
-import { BILLING, COUNTRY, ROLE_LABEL, SETUP, fecha, money, waLink } from './shared'
+import { getGymAudit, getGymSessions, registerGymPayment, rotateGymQrAdmin, setBranchPlanAdmin, setGymBilling, setGymDisabledAdmin } from '../../lib/api'
+import type { BoardGym, GymHistoryEvent, GymSession, PlatformPlan } from '../../lib/api'
+import { BILLING, COUNTRY, ROLE_LABEL, SETUP, fecha, fechaHora, money, waLink } from './shared'
 
 // Dirección del panel del gimnasio (Recallyah Board). En producción se define con VITE_BOARD_URL.
 const BOARD_URL = (import.meta.env.VITE_BOARD_URL as string | undefined) ?? 'http://localhost:5191'
+// Mismo formato que usa Recallyah Board para imprimir el QR (ver recallyah-gym/src/lib/qr.ts).
+const QR_BASE = (import.meta.env.VITE_QR_BASE_URL as string | undefined) ?? 'https://recallyah.com/gym'
 
 /** Ficha completa de un negocio: dueño, encargado, equipo, sedes con su plan y el cobro. */
 export default function GymDetail({
@@ -30,6 +32,19 @@ export default function GymDetail({
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
   const [notes, setNotes] = useState(gym.adminNotes ?? '')
+  const [sessions, setSessions] = useState<GymSession[] | null>(null)
+  const [history, setHistory] = useState<GymHistoryEvent[] | null>(null)
+  const [qrBusy, setQrBusy] = useState(false)
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    getGymSessions(token!, gym.id)
+      .then(setSessions)
+      .catch(() => setSessions([]))
+    getGymAudit(token!, gym.id)
+      .then(setHistory)
+      .catch(() => setHistory([]))
+  }, [token, gym.id])
 
   const b = BILLING[gym.billing.stage]
   const s = SETUP[gym.setup.stage]
@@ -62,21 +77,59 @@ export default function GymDetail({
       setNote('')
     })
 
+  const qrUrl = `${QR_BASE.replace(/\/+$/, '')}/${gym.qrToken}`
+  async function copyQr() {
+    try {
+      await navigator.clipboard.writeText(qrUrl)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      /* el navegador puede negar el portapapeles: sin feedback, no es grave */
+    }
+  }
+  async function revokeQr() {
+    if (!window.confirm('¿Revocar este QR? El físico que tengan impreso deja de servir y se genera uno nuevo.')) return
+    setQrBusy(true)
+    setError('')
+    try {
+      await rotateGymQrAdmin(token!, gym.id)
+      onChanged()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo revocar el QR')
+    } finally {
+      setQrBusy(false)
+    }
+  }
+
   return (
-    <Modal open onClose={onClose} title={gym.name} size="lg">
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-6">
+      <div>
+        <button onClick={onClose} className="btn-secondary btn-sm mb-3">
+          <ArrowLeft size={16} /> Volver a negocios
+        </button>
+        <h1 className="truncate text-xl font-bold text-ink">{gym.name}</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className={`badge ${b.cls}`}>{b.label}</span>
           <span className={`badge ${s.cls}`}>{s.label}</span>
           <span className="badge badge-neutral">{COUNTRY[gym.country] ?? gym.country}</span>
           <span className="text-xs text-ink-faint">Desde {fecha(gym.createdAt)}</span>
         </div>
+      </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Metric label="Clientes activos" value={gym.activeMembers} />
           <Metric label="Sedes activas" value={activeBranches.length} />
           <Metric label="Equipo" value={gym.staff.length} />
           {canSeeMoney && <Metric label="Se le cobra al mes" value={money(gym.monthly, gym.currency)} />}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Metric
+            label="Usan la app Recallyah"
+            value={`${gym.appUsers}/${gym.activeMembers}`}
+            hint={gym.activeMembers ? `${Math.round((gym.appUsers / gym.activeMembers) * 100)}% de sus clientes` : 'Sin clientes activos'}
+          />
+          <Metric label="Con seguimiento InBody" value={gym.inbodyMembers} />
         </div>
 
         <section>
@@ -106,9 +159,9 @@ export default function GymDetail({
                     {br.activeMembers} clientes{br.address && ` · ${br.address}`}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <select
-                    className="input !w-auto !py-1.5"
+                    className="input !w-auto min-w-0 max-w-full !py-1.5"
                     value={br.plan}
                     disabled={busy}
                     onChange={(e) => run(() => setBranchPlanAdmin(token!, gym.id, br.id, e.target.value))}
@@ -121,7 +174,7 @@ export default function GymDetail({
                         </option>
                       ))}
                   </select>
-                  {canSeeMoney && <span className="w-28 text-right text-sm font-semibold tnum text-ink">{br.active ? money(br.price, gym.currency) : '—'}</span>}
+                  {canSeeMoney && <span className="shrink-0 text-right text-sm font-semibold tnum text-ink">{br.active ? money(br.price, gym.currency) : '—'}</span>}
                 </div>
               </li>
             ))}
@@ -140,6 +193,72 @@ export default function GymDetail({
                     {m.name ?? m.email} {m.name && <span className="text-xs text-ink-faint">{m.email}</span>}
                   </span>
                   <span className="badge badge-neutral">{ROLE_LABEL[m.role]}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section>
+          <h3 className="mb-2 text-sm font-semibold text-ink">Código QR</h3>
+          <p className="mb-2 text-xs text-ink-faint">Con este QR los clientes se vinculan al gimnasio desde la app. Revocarlo invalida el físico impreso al instante.</p>
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-3">
+            <code className="min-w-0 flex-1 break-all text-xs text-ink-soft">{qrUrl}</code>
+            <button className="btn-secondary btn-sm shrink-0" onClick={copyQr}>
+              {copied ? 'Copiado' : 'Copiar'}
+            </button>
+            <button className="btn-danger btn-sm shrink-0" disabled={qrBusy} onClick={revokeQr}>
+              {qrBusy ? 'Revocando…' : 'Revocar y generar uno nuevo'}
+            </button>
+          </div>
+        </section>
+
+        <section>
+          <h3 className="mb-2 text-sm font-semibold text-ink">Historial de hechos</h3>
+          <p className="mb-2 text-xs text-ink-faint">Personal, cobros, QR y cambios — de quien usa el Board y de lo que hace Recallyah con este negocio.</p>
+          {history === null ? (
+            <p className="text-sm text-ink-faint">Cargando…</p>
+          ) : history.length === 0 ? (
+            <p className="text-sm text-ink-faint">Todavía no hay hechos registrados.</p>
+          ) : (
+            <ul className="max-h-72 divide-y divide-line overflow-y-auto rounded-xl border border-line">
+              {history.map((h) => (
+                <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                  <div className="min-w-0">
+                    <p className="truncate text-ink">{h.summary}</p>
+                    <p className="truncate text-xs text-ink-soft">
+                      {fechaHora(h.createdAt)} · {h.actorEmail}
+                    </p>
+                  </div>
+                  <span className={`badge ${h.source === 'admin' ? 'badge-accent' : 'badge-neutral'}`}>
+                    {h.source === 'admin' ? 'Recallyah' : 'Board'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section>
+          <h3 className="mb-2 text-sm font-semibold text-ink">Sesiones del Board</h3>
+          <p className="mb-2 text-xs text-ink-faint">Cada vez que alguien entra al panel de este gimnasio queda una fila acá (y se avisa por correo al dueño).</p>
+          {sessions === null ? (
+            <p className="text-sm text-ink-faint">Cargando…</p>
+          ) : sessions.length === 0 ? (
+            <p className="text-sm text-ink-faint">Todavía no hay sesiones registradas.</p>
+          ) : (
+            <ul className="max-h-56 divide-y divide-line overflow-y-auto rounded-xl border border-line">
+              {sessions.map((s) => (
+                <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                  <div className="min-w-0">
+                    <p className="truncate text-ink">
+                      {s.staffName ?? s.staffEmail} <span className="text-xs text-ink-faint">{s.staffEmail}</span>
+                    </p>
+                    <p className="truncate text-xs text-ink-soft">
+                      {fechaHora(s.createdAt)} · IP {s.ip ?? '—'} · {s.userAgent ?? '—'}
+                    </p>
+                  </div>
+                  <span className="badge badge-neutral">{ROLE_LABEL[s.role]}</span>
                 </li>
               ))}
             </ul>
@@ -220,8 +339,7 @@ export default function GymDetail({
             </button>
           )}
         </div>
-      </div>
-    </Modal>
+    </div>
   )
 }
 
