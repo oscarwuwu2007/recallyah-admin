@@ -301,6 +301,10 @@ export const createGymAdmin = (
 export const rotateGymQrAdmin = (token: string, gymId: string) =>
   request<{ ok: true }>(`/admin/gyms/${encodeURIComponent(gymId)}/rotate-qr`, { method: 'POST', token })
 
+/** Recallyah imprime el QR por el gimnasio: marca el paso de la guía de inicio como hecho. */
+export const markGymQrPrintedAdmin = (token: string, gymId: string) =>
+  request<{ ok: true }>(`/admin/gyms/${encodeURIComponent(gymId)}/qr-printed`, { method: 'POST', token })
+
 export function setGymBilling(token: string, id: string, body: { paidUntil: string | null; adminNotes: string | null }): Promise<{ ok: true }> {
   return request(`/admin/gyms/${encodeURIComponent(id)}/billing`, { method: 'POST', token, body })
 }

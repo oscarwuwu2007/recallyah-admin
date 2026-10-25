@@ -1,9 +1,20 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Printer } from 'lucide-react'
 import Metric from '../../components/ui/Metric'
 import { useAuth } from '../../data/auth'
-import { getGymAudit, getGymSessions, registerGymPayment, rotateGymQrAdmin, setBranchPlanAdmin, setGymBilling, setGymDisabledAdmin, setGymFounderAdmin } from '../../lib/api'
+import {
+  getGymAudit,
+  getGymSessions,
+  markGymQrPrintedAdmin,
+  registerGymPayment,
+  rotateGymQrAdmin,
+  setBranchPlanAdmin,
+  setGymBilling,
+  setGymDisabledAdmin,
+  setGymFounderAdmin,
+} from '../../lib/api'
 import type { BoardGym, GymHistoryEvent, GymSession, PlatformPlan } from '../../lib/api'
+import { QrPoster } from '../../components/QrCode'
 import { BILLING, COUNTRY, ROLE_LABEL, SETUP, fecha, fechaHora, money, waLink } from './shared'
 
 // Dirección del panel del gimnasio (Recallyah Board). En producción se define con VITE_BOARD_URL.
@@ -36,6 +47,18 @@ export default function GymDetail({
   const [history, setHistory] = useState<GymHistoryEvent[] | null>(null)
   const [qrBusy, setQrBusy] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [printing, setPrinting] = useState(false)
+
+  useEffect(() => {
+    if (!printing) return
+    void markGymQrPrintedAdmin(token!, gym.id).catch(() => undefined)
+    // Espera a que el cartel se pinte antes de abrir la impresión.
+    const t = setTimeout(() => {
+      window.print()
+      setPrinting(false)
+    }, 250)
+    return () => clearTimeout(t)
+  }, [printing])
 
   useEffect(() => {
     getGymSessions(token!, gym.id)
@@ -218,11 +241,15 @@ export default function GymDetail({
             <button className="btn-secondary btn-sm shrink-0" onClick={copyQr}>
               {copied ? 'Copiado' : 'Copiar'}
             </button>
+            <button className="btn-primary btn-sm shrink-0" onClick={() => setPrinting(true)}>
+              <Printer size={14} /> Imprimir
+            </button>
             <button className="btn-danger btn-sm shrink-0" disabled={qrBusy} onClick={revokeQr}>
               {qrBusy ? 'Revocando…' : 'Revocar y generar uno nuevo'}
             </button>
           </div>
         </section>
+        {printing && <QrPoster gymName={gym.name} value={qrUrl} />}
 
         <section>
           <h3 className="mb-2 text-sm font-semibold text-ink">Historial de hechos</h3>
