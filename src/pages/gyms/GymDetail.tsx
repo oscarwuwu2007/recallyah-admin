@@ -114,15 +114,18 @@ export default function GymDetail({
   const [newPass, setNewPass] = useState<{ email: string; password: string } | null>(null)
   const [passBusy, setPassBusy] = useState(false)
   const [passCopied, setPassCopied] = useState(false)
+  const [confirmPass, setConfirmPass] = useState(false)
+  const [passError, setPassError] = useState('')
   async function resetPassword() {
-    if (!window.confirm('¿Generar una contraseña nueva para el dueño? La anterior deja de servir.')) return
+    setConfirmPass(false)
     setPassBusy(true)
-    setError('')
+    setPassError('')
+    setNewPass(null)
     try {
       setNewPass(await resetOwnerPasswordAdmin(token!, gym.id))
       setPassCopied(false)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo generar la contraseña')
+      setPassError(e instanceof Error ? e.message : 'No se pudo generar la contraseña')
     } finally {
       setPassBusy(false)
     }
@@ -210,9 +213,22 @@ Al entrar le vamos a pedir que elija su propia contraseña.`,
               Escribir al dueño por WhatsApp
             </a>
           )}
-          <button className="btn-secondary btn-sm mt-3 ml-2 inline-flex" disabled={passBusy} onClick={resetPassword}>
-            {passBusy ? 'Generando…' : 'Generar nueva contraseña'}
-          </button>
+          {confirmPass ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-line p-3 text-sm">
+              <span className="text-ink-soft">¿Generar una contraseña nueva para el dueño? La que use hoy deja de servir y se le cierran las sesiones.</span>
+              <button className="btn-primary btn-sm" disabled={passBusy} onClick={resetPassword}>
+                Sí, generar
+              </button>
+              <button className="btn-secondary btn-sm" onClick={() => setConfirmPass(false)}>
+                Cancelar
+              </button>
+            </div>
+          ) : (
+            <button className="btn-secondary btn-sm mt-3 ml-2 inline-flex" disabled={passBusy} onClick={() => setConfirmPass(true)}>
+              {passBusy ? 'Generando…' : 'Generar nueva contraseña'}
+            </button>
+          )}
+          {passError && <p className="mt-3 text-sm font-medium text-danger-text">{passError}</p>}
           {newPass && (
             <div className="mt-3 space-y-2 rounded-xl border border-line p-3 text-sm">
               <p className="text-ink-soft">
