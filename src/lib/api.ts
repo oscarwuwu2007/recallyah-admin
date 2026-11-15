@@ -298,6 +298,10 @@ export const createGymAdmin = (
     body,
   })
 
+/** Contraseña temporal nueva para el dueño que aún no ha entrado (se muestra una sola vez). */
+export const resetOwnerPasswordAdmin = (token: string, gymId: string) =>
+  request<{ email: string; password: string }>(`/admin/gyms/${encodeURIComponent(gymId)}/reset-owner-password`, { method: 'POST', token })
+
 export const rotateGymQrAdmin = (token: string, gymId: string) =>
   request<{ ok: true }>(`/admin/gyms/${encodeURIComponent(gymId)}/rotate-qr`, { method: 'POST', token })
 
@@ -466,3 +470,22 @@ export interface GymHistoryEvent {
 }
 export const getGymAudit = (token: string, gymId: string) =>
   request<GymHistoryEvent[]>(`/admin/gyms/${encodeURIComponent(gymId)}/audit`, { token })
+
+// Solicitudes de mejora que mandan los gimnasios desde su panel (Perfil → Solicitudes).
+export type ImprovementStatus = 'open' | 'read' | 'done'
+export interface GymImprovement {
+  id: string
+  gymId: string
+  gymName: string
+  country: string
+  category: string
+  message: string
+  status: ImprovementStatus
+  authorEmail: string
+  createdAt: string
+  readAt: string | null
+}
+export const getGymImprovements = (token: string) =>
+  request<GymImprovement[]>('/admin/gyms/improvements', { token })
+export const setGymImprovementStatus = (token: string, id: string, status: ImprovementStatus) =>
+  request<{ ok: true }>(`/admin/gyms/improvements/${encodeURIComponent(id)}/status`, { method: 'POST', token, body: { status } })

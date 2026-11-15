@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useAuth } from '../data/auth'
 import NavList from './NavList'
-import { GROUP_ICON, GROUP_LABEL, isNavActive, navFor } from './nav'
+import { isNavActive, navFor } from './nav'
 import ThemeToggle from './ThemeToggle'
 
 const KEY = 'recallyah-admin-sidebar'
@@ -56,9 +56,7 @@ export default function Sidebar() {
 
       {collapsed ? (
         <div className="flex flex-1 flex-col items-center gap-1.5 overflow-y-auto pt-2">
-          {navFor(isOwner)
-            .filter((i) => i.group === 'app')
-            .map((i) => (
+          {navFor(isOwner).map((i) => (
               <Link
                 key={i.to}
                 to={i.to}
@@ -71,14 +69,6 @@ export default function Sidebar() {
                 <i.icon size={20} strokeWidth={1.9} />
               </Link>
             ))}
-          <button
-            onClick={toggle}
-            aria-label={GROUP_LABEL.board}
-            title={GROUP_LABEL.board}
-            className="flex h-11 w-11 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink"
-          >
-            <GROUP_ICON.board size={20} strokeWidth={1.9} />
-          </button>
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto px-3 pb-4">

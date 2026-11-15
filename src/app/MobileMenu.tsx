@@ -41,7 +41,7 @@ export default function MobileMenu({ open, onClose }: { open: boolean; onClose: 
       </div>
 
       <div className="flex-1 overflow-y-auto p-3">
-        <NavList large onNavigate={onClose} />
+        <NavList onNavigate={onClose} />
       </div>
 
       <div className="border-t border-line bg-surface p-4">

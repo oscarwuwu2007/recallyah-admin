@@ -7,6 +7,7 @@ import {
   getGymSessions,
   markGymQrPrintedAdmin,
   registerGymPayment,
+  resetOwnerPasswordAdmin,
   rotateGymQrAdmin,
   setBranchPlanAdmin,
   setGymBilling,
@@ -110,6 +111,38 @@ export default function GymDetail({
       /* el navegador puede negar el portapapeles: sin feedback, no es grave */
     }
   }
+  const [newPass, setNewPass] = useState<{ email: string; password: string } | null>(null)
+  const [passBusy, setPassBusy] = useState(false)
+  const [passCopied, setPassCopied] = useState(false)
+  async function resetPassword() {
+    if (!window.confirm('¿Generar una contraseña nueva para el dueño? La anterior deja de servir.')) return
+    setPassBusy(true)
+    setError('')
+    try {
+      setNewPass(await resetOwnerPasswordAdmin(token!, gym.id))
+      setPassCopied(false)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo generar la contraseña')
+    } finally {
+      setPassBusy(false)
+    }
+  }
+  async function copyPassword() {
+    if (!newPass) return
+    try {
+      await navigator.clipboard.writeText(
+        `Hola, ya tiene acceso al panel de ${gym.name} en Recallyah Board.
+
+Correo: ${newPass.email}
+Contraseña: ${newPass.password}
+
+Al entrar le vamos a pedir que elija su propia contraseña.`,
+      )
+      setPassCopied(true)
+    } catch {
+      /* sin portapapeles: la contraseña queda a la vista para copiarla a mano */
+    }
+  }
   async function revokeQr() {
     if (!window.confirm('¿Revocar este QR? El físico que tengan impreso deja de servir y se genera uno nuevo.')) return
     setQrBusy(true)
@@ -176,6 +209,23 @@ export default function GymDetail({
             <a href={wa} target="_blank" rel="noreferrer" className="btn-secondary btn-sm mt-3 inline-flex">
               Escribir al dueño por WhatsApp
             </a>
+          )}
+          <button className="btn-secondary btn-sm mt-3 ml-2 inline-flex" disabled={passBusy} onClick={resetPassword}>
+            {passBusy ? 'Generando…' : 'Generar nueva contraseña'}
+          </button>
+          {newPass && (
+            <div className="mt-3 space-y-2 rounded-xl border border-line p-3 text-sm">
+              <p className="text-ink-soft">
+                Correo: <b className="break-all text-ink">{newPass.email}</b>
+              </p>
+              <p className="text-ink-soft">
+                Contraseña: <span className="font-mono text-base font-semibold tracking-wide text-ink">{newPass.password}</span>
+              </p>
+              <p className="text-xs text-ink-faint">Envíela ahora: no se vuelve a mostrar. Al entrar le pedirá elegir la suya.</p>
+              <button className="btn-secondary btn-sm" onClick={copyPassword}>
+                {passCopied ? 'Copiado' : 'Copiar mensaje'}
+              </button>
+            </div>
           )}
         </section>
 

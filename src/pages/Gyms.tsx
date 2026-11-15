@@ -5,50 +5,45 @@ import { Copy, Plus, Search } from 'lucide-react'
 import { useAuth } from '../data/auth'
 import { useAsync } from '../lib/useAsync'
 import { createGymAdmin, getGymBoard } from '../lib/api'
-import type { BoardGym, GymBoard } from '../lib/api'
+import type { GymBoard } from '../lib/api'
 import PageHeader from '../components/ui/PageHeader'
 import Card from '../components/ui/Card'
-import Metric, { SectionTitle } from '../components/ui/Metric'
+import Metric from '../components/ui/Metric'
 import EmptyState from '../components/ui/EmptyState'
 import { LoadingBlock } from '../components/ui/Spinner'
 import Modal from '../components/Modal'
 import GymDetail from './gyms/GymDetail'
-import PlansTab from './gyms/PlansTab'
-import { BILLING, COUNTRY, ROLE_LABEL, fecha, money, moneyMap, ownerKey, sumByCurrency, waLink } from './gyms/shared'
+import { COUNTRY } from './gyms/shared'
 
-type Tab = 'resumen' | 'negocios' | 'duenos' | 'equipo' | 'planes' | 'cobros'
+// Modelo "solo rutinas": solo Resumen + Gimnasios (alta/activar/desactivar/QR).
+type Tab = 'resumen' | 'negocios'
 
 const TITLE: Record<Tab, { title: string; line: string }> = {
-  resumen: { title: 'Resumen de gimnasios', line: 'Cuántos hay, cuánto se cobra y a quién cobrar hoy.' },
-  negocios: { title: 'Negocios', line: 'Cada gimnasio con su dueño, plan y estado de cobro. Toca uno para ver su ficha.' },
-  duenos: { title: 'Dueños y cadenas', line: 'Los negocios agrupados por dueño.' },
-  equipo: { title: 'Encargados', line: 'Todo el personal de los gimnasios.' },
-  planes: { title: 'Planes y precios', line: 'Lo que Recallyah le cobra a cada sede.' },
-  cobros: { title: 'Cobros', line: 'Lo que ya cobraste y su historial.' },
+  resumen: { title: 'Resumen de gimnasios', line: 'Gimnasios activos, personas que escanearon el QR y usan la app.' },
+  negocios: { title: 'Gimnasios', line: 'Cada gimnasio con su dueño y estado. Toque uno para ver su ficha.' },
 }
 
 /** Panel de gimnasios: cada sección vive en el menú lateral (/gyms/:tab). */
 export default function Gyms() {
   const { tab } = useParams()
-  const { token, isOwner } = useAuth()
+  const { token } = useAuth()
   const { data, error, loading, reload } = useAsync(() => getGymBoard(token!), [token])
   const [openId, setOpenId] = useState<string | null>(null)
 
   const gyms = data?.gyms ?? []
   const open = gyms.find((g) => g.id === openId) ?? null
 
+  // Modelo "solo rutinas": tabs ocultos redirigen al resumen.
   if (!tab || !(tab in TITLE)) return <Navigate to="/gyms/resumen" replace />
   const t = tab as Tab
-  if ((t === 'planes' || t === 'cobros') && !isOwner) return <Navigate to="/gyms/resumen" replace />
 
-  // Con un negocio abierto, su ficha OCUPA la página (no es una ventana flotante
-  // encima de todo): mismo sidebar, mismo layout, solo cambia el contenido.
+  // Con un negocio abierto, su ficha OCUPA la página.
   if (open && data) {
     return (
       <GymDetail
         gym={open}
         plans={data.plans}
-        canSeeMoney={isOwner}
+        canSeeMoney={false}
         onClose={() => setOpenId(null)}
         onChanged={reload}
       />
@@ -62,118 +57,45 @@ export default function Gyms() {
       {error && <p className="mb-4 text-sm font-medium text-danger-text">{error}</p>}
       {loading && !data && <LoadingBlock label="Cargando gimnasios…" />}
 
-      {data && t === 'resumen' && <Resumen data={data} canSeeMoney={isOwner} onOpen={setOpenId} />}
-      {data && t === 'negocios' && <Negocios data={data} canSeeMoney={isOwner} onOpen={setOpenId} onChanged={reload} />}
-      {data && t === 'duenos' && <Duenos data={data} canSeeMoney={isOwner} onOpen={setOpenId} />}
-      {data && t === 'equipo' && <Equipo gyms={gyms} onOpen={setOpenId} />}
-      {data && t === 'planes' && isOwner && <PlansTab data={data} onChanged={reload} />}
-      {data && t === 'cobros' && isOwner && <Cobros data={data} />}
+      {data && t === 'resumen' && <Resumen data={data} onOpen={setOpenId} />}
+      {data && t === 'negocios' && <Negocios data={data} onOpen={setOpenId} onChanged={reload} />}
     </div>
   )
 }
 
-const isLate = (g: BoardGym) => ['grace', 'readonly', 'suspended'].includes(g.billing.stage)
-/** % de clientes activos que además usan la app de Recallyah (no solo los lleva el gym en papel/Excel mental). */
-const appUsagePct = (g: BoardGym) => (g.activeMembers ? Math.round((g.appUsers / g.activeMembers) * 100) : 0)
-
 // ── Resumen ────────────────────────────────────────────────────────────────
-function Resumen({ data, canSeeMoney, onOpen }: { data: GymBoard; canSeeMoney: boolean; onOpen: (id: string) => void }) {
+// Modelo "solo rutinas": 3 métricas (gimnasios activos, personas registradas, usan la app).
+function Resumen({ data, onOpen }: { data: GymBoard; onOpen: (id: string) => void }) {
   const gyms = data.gyms
-  const sedes = gyms.reduce((n, g) => n + g.branchList.filter((b) => b.active).length, 0)
-  const clientes = gyms.reduce((n, g) => n + g.activeMembers, 0)
-  const duenos = new Set(gyms.map(ownerKey)).size
-  const monthly = sumByCurrency(gyms, (g) => g.currency, (g) => g.monthly)
-  const porCobrar = useMemo(
-    () =>
-      gyms
-        .filter((g) => (isLate(g) || (g.billing.daysLeft <= 7 && g.billing.stage !== 'trial')) && !g.disabledAt)
-        .sort((a, b) => b.billing.overdueDays - a.billing.overdueDays),
-    [gyms],
-  )
-  const enPrueba = gyms.filter((g) => g.billing.stage === 'trial')
+  const activos = gyms.filter((g) => !g.disabledAt)
+  const personas = gyms.reduce((n, g) => n + g.activeMembers, 0)
   const appUsers = gyms.reduce((n, g) => n + g.appUsers, 0)
-  const inbodyUsers = gyms.reduce((n, g) => n + g.inbodyMembers, 0)
-  const bajoUso = useMemo(
-    () =>
-      gyms
-        .filter((g) => !g.disabledAt && g.activeMembers >= 5 && appUsagePct(g) < 30)
-        .sort((a, b) => appUsagePct(a) - appUsagePct(b)),
-    [gyms],
-  )
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Metric label="Negocios" value={gyms.length} hint={`${duenos} dueños`} big />
-        <Metric label="Sedes activas" value={sedes} />
-        <Metric label="Clientes en total" value={clientes.toLocaleString('es-CR')} />
-        <Metric label="En prueba" value={enPrueba.length} hint={`${gyms.filter(isLate).length} vencidos`} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <Metric label="Gimnasios activos" value={activos.length} big />
+        <Metric label="Personas registradas" value={personas.toLocaleString('es-CR')} hint="Escanearon el QR" />
+        <Metric label="Usan la app" value={appUsers.toLocaleString('es-CR')} hint={personas ? `${Math.round((appUsers / personas) * 100)}% del total` : undefined} />
       </div>
 
-      <SectionTitle>Uso del servicio</SectionTitle>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Metric label="Usan la app Recallyah" value={`${appUsers}/${clientes}`} hint={clientes ? `${Math.round((appUsers / clientes) * 100)}% de los clientes` : undefined} />
-        <Metric label="Con seguimiento InBody" value={inbodyUsers} />
-      </div>
-
-      <SectionTitle>Gimnasios con poco uso de la app</SectionTitle>
+      <h3 className="mb-3 mt-6 text-sm font-semibold text-ink-soft">Gimnasios</h3>
       <Card flush>
-        {bajoUso.length === 0 ? (
-          <EmptyState title="Todos bien" description="Ningún gimnasio con 5+ clientes está por debajo del 30% de adopción." />
+        {activos.length === 0 ? (
+          <EmptyState title="Sin gimnasios activos" description="Cree uno desde la sección Gimnasios." />
         ) : (
           <ul className="divide-y divide-line">
-            {bajoUso.map((g) => (
+            {activos.map((g) => (
               <li key={g.id} className="flex flex-wrap items-center justify-between gap-3 p-3.5 cursor-pointer" onClick={() => onOpen(g.id)}>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-ink">{g.name}</p>
-                  <p className="text-xs text-ink-soft">{g.owner.name ?? 'Sin dueño'} · {g.activeMembers} clientes</p>
+                  <p className="text-xs text-ink-faint">{g.owner.name ?? 'Sin dueño'} · {COUNTRY[g.country] ?? g.country}</p>
                 </div>
-                <span className="text-sm font-semibold tnum text-danger-text">
-                  {g.appUsers}/{g.activeMembers} ({appUsagePct(g)}%)
+                <span className="text-sm font-semibold tnum text-ink">
+                  {g.activeMembers} {g.activeMembers === 1 ? 'persona' : 'personas'}
                 </span>
               </li>
             ))}
-          </ul>
-        )}
-      </Card>
-
-      {canSeeMoney && data.money && (
-        <>
-          <SectionTitle>Plata</SectionTitle>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Metric label="Se cobra al mes (todos)" value={moneyMap(monthly)} big />
-            <Metric label="Cobrado este mes" value={moneyMap(data.money.collectedThisMonth)} />
-            <Metric label="Cobrado en total" value={moneyMap(data.money.collected)} />
-          </div>
-        </>
-      )}
-
-      <SectionTitle>Para cobrar o contactar</SectionTitle>
-      <Card flush>
-        {porCobrar.length === 0 ? (
-          <EmptyState title="Nada pendiente" description="Ningún gimnasio está vencido ni por vencer esta semana." />
-        ) : (
-          <ul className="divide-y divide-line">
-            {porCobrar.map((g) => {
-              const b = BILLING[g.billing.stage]
-              return (
-                <li key={g.id} className="flex flex-wrap items-center justify-between gap-3 p-3.5">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-ink">{g.name}</p>
-                    <p className="text-xs text-ink-soft">
-                      {g.owner.name ?? 'Sin dueño'} · {g.billing.overdueDays > 0 ? `${g.billing.overdueDays} días vencido` : `vence en ${g.billing.daysLeft} días`}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`badge ${b.cls}`}>{b.label}</span>
-                    {canSeeMoney && <span className="text-sm font-semibold tnum text-ink">{money(g.monthly, g.currency)}</span>}
-                    <button className="btn-primary btn-sm" onClick={() => onOpen(g.id)}>
-                      Cobrar
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
           </ul>
         )}
       </Card>
@@ -184,33 +106,25 @@ function Resumen({ data, canSeeMoney, onOpen }: { data: GymBoard; canSeeMoney: b
 // ── Negocios ───────────────────────────────────────────────────────────────
 function Negocios({
   data,
-  canSeeMoney,
   onOpen,
   onChanged,
 }: {
   data: GymBoard
-  canSeeMoney: boolean
   onOpen: (id: string) => void
   onChanged: () => void
 }) {
   const [q, setQ] = useState('')
   const [country, setCountry] = useState('')
-  const [status, setStatus] = useState('')
-  const [plan, setPlan] = useState('')
   const [creating, setCreating] = useState(false)
 
   const rows = useMemo(() => {
     const t = q.trim().toLowerCase()
     return data.gyms.filter((g) => {
       if (country && g.country !== country) return false
-      if (plan && !g.branchList.some((b) => b.active && b.plan === plan)) return false
-      if (status === 'setup' && g.setup.stage === 'ready') return false
-      if (status === 'late' && !isLate(g)) return false
-      if (status && !['setup', 'late'].includes(status) && g.billing.stage !== status) return false
       if (!t) return true
-      return [g.name, g.location, g.owner.name, g.owner.email, g.owner.phone, g.manager.name].some((v) => v?.toLowerCase().includes(t))
+      return [g.name, g.location, g.owner.name, g.owner.email, g.owner.phone].some((v) => v?.toLowerCase().includes(t))
     })
-  }, [data.gyms, q, country, status, plan])
+  }, [data.gyms, q, country])
 
   return (
     <div>
@@ -224,23 +138,8 @@ function Negocios({
           <option value="CR">Costa Rica</option>
           <option value="MX">México</option>
         </select>
-        <select className="input !w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">Todos los estados</option>
-          <option value="trial">En prueba</option>
-          <option value="active">Al día</option>
-          <option value="late">Vencidos o suspendidos</option>
-          <option value="setup">Por configurar</option>
-        </select>
-        <select className="input !w-auto" value={plan} onChange={(e) => setPlan(e.target.value)}>
-          <option value="">Todos los planes</option>
-          {data.plans.map((p) => (
-            <option key={p.code} value={p.code}>
-              {p.name}
-            </option>
-          ))}
-        </select>
         <button className="btn-primary ml-auto" onClick={() => setCreating(true)}>
-          <Plus size={16} /> Nuevo negocio
+          <Plus size={16} /> Nuevo gimnasio
         </button>
       </div>
 
@@ -248,27 +147,21 @@ function Negocios({
 
       <Card flush>
         {rows.length === 0 ? (
-          <EmptyState title="Sin resultados" description="Prueba con otro filtro o búsqueda." />
+          <EmptyState title="Sin resultados" description="Pruebe con otro filtro o búsqueda." />
         ) : (
           <div className="overflow-x-auto">
-            <table className="tbl min-w-[860px]">
+            <table className="tbl min-w-[520px]">
               <thead>
                 <tr>
-                  <th>Negocio</th>
+                  <th>Gimnasio</th>
                   <th>Dueño</th>
-                  <th>Clientes</th>
-                  <th>Usa la app</th>
-                  <th>InBody</th>
-                  <th>Sedes · plan</th>
-                  {canSeeMoney && <th>Al mes</th>}
-                  <th>Cobro</th>
+                  <th>Personas</th>
+                  <th>Usan la app</th>
+                  <th>Estado</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((g) => {
-                  const b = BILLING[g.billing.stage]
-                  const act = g.branchList.filter((x) => x.active)
-                  return (
+                {rows.map((g) => (
                     <tr key={g.id} className="cursor-pointer" onClick={() => onOpen(g.id)}>
                       <td>
                         <div className="font-medium text-ink">{g.name}</div>
@@ -279,33 +172,14 @@ function Negocios({
                         <div className="text-xs text-ink-soft">{g.owner.phone ?? g.owner.email ?? ''}</div>
                       </td>
                       <td className="tnum font-semibold text-ink">{g.activeMembers}</td>
-                      <td className="tnum">
-                        {g.activeMembers === 0 ? (
-                          <span className="text-ink-faint">—</span>
-                        ) : (
-                          <>
-                            {g.appUsers}/{g.activeMembers}
-                            <span className={`ml-1 text-xs ${appUsagePct(g) < 30 ? 'text-danger-text' : 'text-ink-faint'}`}>
-                              ({appUsagePct(g)}%)
-                            </span>
-                          </>
-                        )}
-                      </td>
-                      <td className="tnum text-ink-soft">{g.inbodyMembers}</td>
+                      <td className="tnum text-ink-soft">{g.appUsers}</td>
                       <td>
-                        <div className="tnum">{act.length}</div>
-                        <div className="text-xs text-ink-soft">{[...new Set(act.map((x) => x.plan))].join(', ')}</div>
-                      </td>
-                      {canSeeMoney && <td className="whitespace-nowrap tnum font-semibold text-ink">{money(g.monthly, g.currency)}</td>}
-                      <td>
-                        <span className={`badge ${b.cls}`}>{b.label}</span>
-                        <div className="mt-1 text-xs text-ink-faint">
-                          {g.billing.paidUntil ? `hasta ${fecha(g.billing.paidUntil)}` : `prueba hasta ${fecha(g.billing.coveredUntil)}`}
-                        </div>
+                        <span className={`badge ${g.disabledAt ? 'badge-danger' : 'badge-ok'}`}>
+                          {g.disabledAt ? 'Inactivo' : 'Activo'}
+                        </span>
                       </td>
                     </tr>
-                  )
-                })}
+                ))}
               </tbody>
             </table>
           </div>
@@ -437,185 +311,4 @@ function Labeled({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-// ── Dueños y cadenas ───────────────────────────────────────────────────────
-function Duenos({ data, canSeeMoney, onOpen }: { data: GymBoard; canSeeMoney: boolean; onOpen: (id: string) => void }) {
-  const groups = useMemo(() => {
-    const map = new Map<string, BoardGym[]>()
-    for (const g of data.gyms) map.set(ownerKey(g), [...(map.get(ownerKey(g)) ?? []), g])
-    return [...map.values()].sort((a, b) => b.length - a.length || b.reduce((n, g) => n + g.activeMembers, 0) - a.reduce((n, g) => n + g.activeMembers, 0))
-  }, [data.gyms])
-
-  return (
-    <div className="space-y-3">
-      <p className="text-sm text-ink-soft">
-        {groups.length} dueños · {groups.filter((g) => g.length > 1).length} con más de un negocio (cadenas).
-      </p>
-      {groups.map((list) => {
-        const g0 = list[0]
-        const sedes = list.reduce((n, g) => n + g.branchList.filter((b) => b.active).length, 0)
-        const clientes = list.reduce((n, g) => n + g.activeMembers, 0)
-        const monthly = sumByCurrency(list, (g) => g.currency, (g) => g.monthly)
-        const wa = waLink(g0.owner.phone)
-        return (
-          <Card key={ownerKey(g0)}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[15px] font-bold text-ink">{g0.owner.name ?? 'Dueño sin nombre'}</p>
-                <p className="text-xs text-ink-soft">
-                  {[g0.owner.phone, g0.owner.email].filter(Boolean).join(' · ') || 'Sin datos de contacto'}
-                </p>
-                {wa && (
-                  <a href={wa} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-semibold text-accent-text underline">
-                    WhatsApp
-                  </a>
-                )}
-              </div>
-              <div className="flex items-center gap-4 text-right text-xs text-ink-soft">
-                <span>
-                  <b className="block text-base text-ink tnum">{list.length}</b>negocios
-                </span>
-                <span>
-                  <b className="block text-base text-ink tnum">{sedes}</b>sedes
-                </span>
-                <span>
-                  <b className="block text-base text-ink tnum">{clientes}</b>clientes
-                </span>
-                {canSeeMoney && (
-                  <span>
-                    <b className="block text-base text-ink tnum">{moneyMap(monthly)}</b>al mes
-                  </span>
-                )}
-              </div>
-            </div>
-            <ul className="mt-3 divide-y divide-line rounded-xl border border-line">
-              {list.map((g) => (
-                <li key={g.id}>
-                  <button className="flex w-full flex-wrap items-center justify-between gap-2 p-3 text-left hover:bg-surface-2" onClick={() => onOpen(g.id)}>
-                    <span className="text-sm font-medium text-ink">{g.name}</span>
-                    <span className="flex items-center gap-2 text-xs text-ink-soft">
-                      {g.activeMembers} clientes · {g.branchList.filter((b) => b.active).length} sedes
-                      <span className={`badge ${BILLING[g.billing.stage].cls}`}>{BILLING[g.billing.stage].label}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )
-      })}
-    </div>
-  )
-}
-
-// ── Encargados (todo el personal de los gimnasios) ─────────────────────────
-function Equipo({ gyms, onOpen }: { gyms: BoardGym[]; onOpen: (id: string) => void }) {
-  const [role, setRole] = useState<'' | 'OWNER' | 'MANAGER' | 'TRAINER'>('')
-  const [gymId, setGymId] = useState('')
-  const all = useMemo(() => gyms.flatMap((g) => g.staff.map((s) => ({ ...s, gym: g }))), [gyms])
-  const rows = all.filter((s) => (!role || s.role === role) && (!gymId || s.gym.id === gymId))
-  const count = (r: string) => all.filter((s) => s.role === r).length
-  const gymOptions = useMemo(() => [...gyms].sort((a, b) => a.name.localeCompare(b.name, 'es')), [gyms])
-
-  return (
-    <div>
-      <div className="mb-4 grid grid-cols-3 gap-3">
-        <Metric label="Dueños" value={count('OWNER')} />
-        <Metric label="Encargados" value={count('MANAGER')} big />
-        <Metric label="Entrenadores" value={count('TRAINER')} />
-      </div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {([['MANAGER', 'Encargados'], ['OWNER', 'Dueños'], ['TRAINER', 'Entrenadores'], ['', 'Todos']] as const).map(([id, label]) => (
-          <button key={id} className={role === id ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'} onClick={() => setRole(id)}>
-            {label}
-          </button>
-        ))}
-        <select className="input ml-auto !w-auto !py-1.5" value={gymId} onChange={(e) => setGymId(e.target.value)}>
-          <option value="">Todos los gimnasios</option>
-          {gymOptions.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <Card flush>
-        {rows.length === 0 ? (
-          <EmptyState title="Nadie con ese cargo" description="Los gimnasios aún no han registrado personal con este cargo." />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="tbl min-w-[600px]">
-              <thead>
-                <tr>
-                  <th>Persona</th>
-                  <th>Cargo</th>
-                  <th>Gimnasio</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((s) => (
-                  <tr key={`${s.gym.id}:${s.email}`} className="cursor-pointer" onClick={() => onOpen(s.gym.id)}>
-                    <td>
-                      <div className="font-medium text-ink">{s.name ?? s.email}</div>
-                      {s.name && <div className="text-xs text-ink-soft">{s.email}</div>}
-                    </td>
-                    <td>
-                      <span className="badge badge-neutral">{ROLE_LABEL[s.role]}</span>
-                    </td>
-                    <td className="text-ink-soft">{s.gym.name}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
-    </div>
-  )
-}
-
-// ── Cobros ─────────────────────────────────────────────────────────────────
-function Cobros({ data }: { data: GymBoard }) {
-  const m = data.money
-  if (!m) return null
-  return (
-    <div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Metric label="Cobrado este mes" value={moneyMap(m.collectedThisMonth)} big />
-        <Metric label="Cobrado en total" value={moneyMap(m.collected)} />
-      </div>
-      <SectionTitle>Historial</SectionTitle>
-      <Card flush>
-        {m.payments.length === 0 ? (
-          <EmptyState title="Aún no hay cobros" description="Cuando registres un cobro desde la ficha de un negocio, aparece aquí." />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="tbl min-w-[640px]">
-              <thead>
-                <tr>
-                  <th>Fecha</th>
-                  <th>Negocio</th>
-                  <th>Monto</th>
-                  <th>Cubre hasta</th>
-                  <th>Nota</th>
-                </tr>
-              </thead>
-              <tbody>
-                {m.payments.map((p) => (
-                  <tr key={p.id}>
-                    <td className="whitespace-nowrap text-ink-soft">{fecha(p.createdAt)}</td>
-                    <td className="font-medium text-ink">{p.gymName}</td>
-                    <td className="whitespace-nowrap tnum font-semibold text-ink">
-                      {money(p.amount, p.currency)} <span className="text-xs font-normal text-ink-faint">· {p.months} {p.months === 1 ? 'mes' : 'meses'}</span>
-                    </td>
-                    <td className="whitespace-nowrap text-ink-soft">{fecha(p.newPaidUntil)}</td>
-                    <td className="text-ink-soft">{p.note ?? ''}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
-    </div>
-  )
-}
+// Modelo "solo rutinas": Dueños/cadenas, Encargados y Cobros eliminados del frontend.

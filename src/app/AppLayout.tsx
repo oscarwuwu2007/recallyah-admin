@@ -12,7 +12,7 @@ export default function AppLayout() {
   const section = NAV.find((i) => pathname === i.to || pathname.startsWith(i.to + '/'))
   const group = section?.group ?? (pathname === '/resumen' ? 'app' : null)
   const back = pathname.startsWith('/menu/') ? '/overview' : group ? `/menu/${group}` : '/overview'
-  const backLabel = pathname.startsWith('/menu/') ? 'Inicio' : group === 'board' ? 'Board' : 'Recallyah'
+  const backLabel = pathname.startsWith('/menu/') ? 'Inicio' : 'Recallyah'
 
   return (
     <div className="flex h-full w-full overflow-hidden">
