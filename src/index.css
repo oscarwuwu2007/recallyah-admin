@@ -77,12 +77,12 @@
   --text: #231b12;
   --text-2: #5b4d3b;
   --text-3: #8a7a64;
-  /* Un color por significado: azul = acción, verde = bien, ámbar = atención, rojo = problema. */
-  --accent: #2456c8;
-  --accent-deep: #1b44a3;
-  --accent-soft: rgba(36, 86, 200, 0.11);
-  --accent-text: #1d4ab4;
-  --on-accent: #ffffff;
+  /* Un color por significado: amarillo = acción, verde = bien, naranja = atención, rojo = problema. */
+  --accent: #e0a100;
+  --accent-deep: #b97f00;
+  --accent-soft: rgba(224, 161, 0, 0.16);
+  --accent-text: #7a5200;
+  --on-accent: #231b12;
   --danger: #c62828;
   --danger-deep: #a11e1e;
   --danger-soft: rgba(198, 40, 40, 0.1);
