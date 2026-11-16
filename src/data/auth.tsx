@@ -59,11 +59,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccess(null)
       return
     }
-    api.getMe(token).then(setAccess, () => setAccess({ roles: [], region: null }))
+    api.getMe(token).then(setAccess, (e) => {
+      // Sesión guardada de una cuenta que ya no tiene acceso (la sacaron de la lista): se cierra.
+      if (e instanceof api.ApiError && e.status === 403) {
+        setToken(null)
+        setUser(null)
+        try {
+          localStorage.removeItem(STORAGE_KEY)
+        } catch {
+          /* nada que borrar */
+        }
+      }
+      setAccess({ roles: [], region: null })
+    })
   }, [token])
 
   const login = useCallback(async (email: string, password: string) => {
     const { token: t, ...publicUser } = await api.login(email, password)
+    // Solo entran las cuentas con rol de admin (los correos autorizados en el servidor). Una cuenta
+    // común de la app se rechaza acá, antes de mostrar el panel.
+    const me = await api.getMe(t).catch(() => null)
+    if (!me || me.roles.length === 0) throw new Error('Esta cuenta no tiene acceso a Recallyah Admin.')
+    setAccess(me)
     setToken(t)
     setUser(publicUser)
     try {
