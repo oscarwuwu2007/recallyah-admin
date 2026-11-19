@@ -11,7 +11,9 @@ export function formatFecha(iso: string | null | undefined): string {
 // que el backend nunca mandó.
 export function formatDia(day: string | null | undefined): string {
   if (!day) return '—'
-  return new Date(`${day}T00:00:00`).toLocaleDateString(LOCALE, { dateStyle: 'medium' })
+  // Un ISO completo (createdAt) ya trae hora: no se le pega otra "T00:00:00".
+  const d = day.length > 10 ? new Date(day) : new Date(`${day}T00:00:00`)
+  return d.toLocaleDateString(LOCALE, { dateStyle: 'medium' })
 }
 
 export function formatNum(n: number | null | undefined): string {
